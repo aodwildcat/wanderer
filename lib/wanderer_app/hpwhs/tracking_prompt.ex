@@ -9,8 +9,8 @@ defmodule WandererApp.Hpwhs.TrackingPrompt do
   user can leave every character untracked and just look at the map.
 
   Nothing else changes: a map with "only tracked characters" switched on still
-  prompts, and trying to edit a map without a tracked character still asks
-  for one, because upstream attributes edits to a tracked character.
+  prompts. Editing a map without a tracked character is allowed by
+  `WandererAppWeb.Hpwhs.UntrackedEditing`.
   """
 
   @env "WANDERER_NO_TRACKING_PROMPT_MAPS"

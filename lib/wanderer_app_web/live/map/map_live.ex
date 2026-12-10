@@ -108,7 +108,8 @@ defmodule WandererAppWeb.MapLive do
 
   @impl true
   def handle_event(event, body, socket) do
-    WandererAppWeb.MapEventHandler.handle_ui_event(event, body, socket)
+    # hpwhs fork: lets users edit the map without a tracked character.
+    WandererAppWeb.Hpwhs.UntrackedEditing.handle_ui_event(event, body, socket)
   end
 
   defp apply_action(socket, :index, _params) do
