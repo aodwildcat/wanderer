@@ -561,7 +561,13 @@ defmodule WandererAppWeb.MapCoreEventHandler do
          tracked_characters: tracked_data.tracked_characters,
          all_character_tracked?: tracked_data.all_tracked?,
          has_tracked_characters?: tracked_data.has_tracked_characters?,
-         needs_tracking_setup: tracked_data.needs_tracking_setup,
+         # hpwhs fork: no automatic tracking prompt on maps listed in WANDERER_NO_TRACKING_PROMPT_MAPS
+         needs_tracking_setup:
+           WandererApp.Hpwhs.TrackingPrompt.prompt?(
+             tracked_data.needs_tracking_setup,
+             map,
+             only_tracked_characters
+           ),
          can_view?: user_permissions.view_system,
          can_track?: user_permissions.track_character
        }}
