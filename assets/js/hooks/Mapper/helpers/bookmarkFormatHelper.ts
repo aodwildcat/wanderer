@@ -9,6 +9,7 @@ import {
 } from '@/hooks/Mapper/components/map/constants';
 import { ALL_DEST_TYPES_MAP, MULTI_DEST_WHS } from '@/hooks/Mapper/constants';
 import { ShipSizeStatus } from '@/hooks/Mapper/types/connection';
+import { indexFromTempName, tempNameDiffersFromIndex } from '@/hooks/Mapper/helpers/hpwhs/tempNameIndex';
 
 const getTimeStatusString = (status?: TimeStatus, mapping?: Record<string, string>): string => {
   switch (status) {
@@ -124,7 +125,10 @@ export const calculateBookmarkIndex = (
   startAtZero: boolean = false,
   separator: string = '',
   currentSystemTag?: string | null,
-): { index: number; chained: string; chainedLetters: string } => {
+  // hpwhs fork: the auto temp name mode, and this hole's own temp name
+  tempNameMode?: string,
+  ownTempName?: string | null,
+): { index: number; chained: string; chainedLetters: string; fromTempName?: boolean } => {
   let parentBookmarkIndex: string | undefined;
   let parentBookmarkIndexLetters: string | undefined;
   let oldestParentTime = Infinity;
@@ -189,9 +193,24 @@ export const calculateBookmarkIndex = (
     .map(sig => parseSignatureCustomInfo(sig.custom_info).bookmark_index)
     .filter((i): i is number => typeof i === 'number' && i >= 0);
 
+  // hpwhs fork: indices hand-typed as temp names are taken too
+  uniqueCurrentSigs
+    .filter(sig => sig.eve_id !== currentEveId && sig.group === SignatureGroup.Wormhole)
+    .forEach(sig => {
+      const typed = indexFromTempName(sig.temporary_name, tempNameMode, parentBookmarkIndex, separator);
+      if (typed !== undefined) existingIndices.push(typed);
+    });
+
+  // hpwhs fork: a hand-typed temp name sets this hole's own index
+  const ownTyped = indexFromTempName(ownTempName, tempNameMode, parentBookmarkIndex, separator);
+
   let i = startAtZero ? 0 : 1;
-  while (existingIndices.includes(i)) {
-    i++;
+  if (ownTyped !== undefined) {
+    i = ownTyped;
+  } else {
+    while (existingIndices.includes(i)) {
+      i++;
+    }
   }
 
   const chained = parentBookmarkIndex !== undefined ? `${parentBookmarkIndex}${separator}${i}` : `${i}`;
@@ -200,7 +219,7 @@ export const calculateBookmarkIndex = (
       ? `${parentBookmarkIndexLetters}${separator}${i}`
       : numberToLetters(i, startAtZero);
 
-  return { index: i, chained, chainedLetters };
+  return { index: i, chained, chainedLetters, ...(ownTyped !== undefined ? { fromTempName: true } : {}) };
 };
 
 export const formatBookmarkName = (
@@ -484,7 +503,11 @@ export const handleAutoBookmark = async (
     bookmarkIndexToUse = symbol;
     updatedSignature = { ...signature, custom_info: JSON.stringify(info) };
     shouldUpdate = true;
-  } else if (bookmarkIndex == null) {
+  } else if (
+    bookmarkIndex == null ||
+    // hpwhs fork: a hole renamed by hand may carry a new index
+    tempNameDiffersFromIndex(signature.temporary_name, currentSettings?.bookmark_auto_temp_name, info)
+  ) {
     const separator = currentSettings?.bookmark_custom_mapping?.chain_separator || '';
     const calculated = calculateBookmarkIndex(
       systemSignatures,
@@ -494,14 +517,19 @@ export const handleAutoBookmark = async (
       currentSettings?.bookmark_wormholes_start_at_zero,
       separator,
       currentSettings?.system_auto_tag === 'chain_index' ? currentSystemTag : undefined,
+      currentSettings?.bookmark_auto_temp_name,
+      signature.temporary_name,
     );
-    bookmarkIndex = calculated.index;
-    info.bookmark_index = calculated.index;
-    info.bookmark_index_chained = calculated.chained;
-    info.bookmark_index_chained_letters = calculated.chainedLetters;
-    bookmarkIndexToUse = calculated.index;
-    updatedSignature = { ...signature, custom_info: JSON.stringify(info) };
-    shouldUpdate = true;
+    // hpwhs fork: a hole renamed to something that isn't an index keeps its old index
+    if (bookmarkIndex == null || calculated.fromTempName) {
+      bookmarkIndex = calculated.index;
+      info.bookmark_index = calculated.index;
+      info.bookmark_index_chained = calculated.chained;
+      info.bookmark_index_chained_letters = calculated.chainedLetters;
+      bookmarkIndexToUse = calculated.index;
+      updatedSignature = { ...signature, custom_info: JSON.stringify(info) };
+      shouldUpdate = true;
+    }
   }
 
   const needsTempNameUpdate =
