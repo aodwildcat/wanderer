@@ -255,6 +255,9 @@ defmodule WandererApp.Map.Server.ConnectionsImpl do
                 end
             end
 
+            # hpwhs fork: remember when it went EOL (1H or 4H), for the map's EOL timer
+            WandererApp.Hpwhs.EolSince.track(updated_connection, old_time_status)
+
             # Always reset start_time when status changes (manual override)
             # This ensures user manual changes aren't immediately overridden by cleanup
             if time_status != old_time_status do

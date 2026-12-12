@@ -10,6 +10,7 @@ import { WdTooltipWrapper } from '@/hooks/Mapper/components/ui-kit/WdTooltipWrap
 import { useMapState } from '@/hooks/Mapper/components/map/MapProvider.tsx';
 import { SHIP_SIZES_DESCRIPTION, SHIP_SIZES_NAMES_SHORT } from '@/hooks/Mapper/components/map/constants.ts';
 import { TooltipPosition } from '@/hooks/Mapper/components/ui-kit';
+import { EolTimer } from '@/hooks/Mapper/components/hpwhs/eolTimer/EolTimer';
 
 const MAP_TRANSLATES: Record<string, string> = {
   [Position.Top]: 'translate(-48%, 0%)',
@@ -175,6 +176,11 @@ export const SolarSystemEdge = ({ id, source, target, markerEnd, style, data }: 
             >
               {SHIP_SIZES_NAMES_SHORT[data.ship_size_type]}
             </WdTooltipWrapper>
+          )}
+
+          {/* hpwhs fork: how long this hole has been EOL */}
+          {isWormhole && (
+            <EolTimer source={source} target={target} timeStatus={data.time_status} className={classes.LinkLabel} />
           )}
         </div>
       </EdgeLabelRenderer>

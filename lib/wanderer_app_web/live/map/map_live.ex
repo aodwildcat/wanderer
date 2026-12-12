@@ -111,6 +111,11 @@ defmodule WandererAppWeb.MapLive do
   def handle_event("hpwhs_scan_info", body, socket),
     do: WandererAppWeb.Hpwhs.ScanInfo.handle_event(body, socket)
 
+  # hpwhs fork: when each EOL connection went EOL, for the map's EOL timers.
+  @impl true
+  def handle_event("hpwhs_eol_times", body, socket),
+    do: WandererAppWeb.Hpwhs.EolTimes.handle_event(body, socket)
+
   @impl true
   def handle_event(event, body, socket) do
     # hpwhs fork: lets users edit the map without a tracked character.
