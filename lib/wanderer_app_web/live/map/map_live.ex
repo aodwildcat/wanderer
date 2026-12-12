@@ -106,6 +106,11 @@ defmodule WandererAppWeb.MapLive do
   def handle_event("change_subscription_tab", %{"tab" => tab}, socket),
     do: {:noreply, socket |> assign(active_subscription_tab: tab)}
 
+  # hpwhs fork: scan age and progress for every system's map tab.
+  @impl true
+  def handle_event("hpwhs_scan_info", body, socket),
+    do: WandererAppWeb.Hpwhs.ScanInfo.handle_event(body, socket)
+
   @impl true
   def handle_event(event, body, socket) do
     # hpwhs fork: lets users edit the map without a tracked character.

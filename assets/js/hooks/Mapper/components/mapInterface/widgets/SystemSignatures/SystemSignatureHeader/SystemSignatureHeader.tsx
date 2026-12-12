@@ -1,3 +1,5 @@
+import { ScanProgress } from '@/hooks/Mapper/components/hpwhs/scanInfo/ScanProgress';
+import { SystemSignature } from '@/hooks/Mapper/types';
 import { useRef } from 'react';
 import {
   InfoDrawer,
@@ -16,6 +18,8 @@ import { useMapRootState } from '@/hooks/Mapper/mapRootProvider';
 
 export type HeaderProps = {
   sigCount: number;
+  // hpwhs fork: signatures for the scan progress bar
+  scanSignatures?: SystemSignature[];
   lazyDeleteValue: boolean;
   onLazyDeleteChange: (checked: boolean) => void;
   pendingCount: number;
@@ -26,6 +30,7 @@ export type HeaderProps = {
 
 export const SystemSignaturesHeader = ({
   sigCount,
+  scanSignatures,
   lazyDeleteValue,
   onLazyDeleteChange,
   pendingCount,
@@ -54,6 +59,9 @@ export const SystemSignaturesHeader = ({
           )}
           {!isNotSelectedSystem && <SystemView systemId={systemId} className="select-none text-center" hideRegion />}
         </div>
+
+        {/* hpwhs fork: % scanned and scan age */}
+        {scanSignatures && !isNotSelectedSystem && <ScanProgress signatures={scanSignatures} compact={isCompact} />}
 
         <LayoutEventBlocker className="flex gap-2.5">
           <WdTooltipWrapper content="Enable Lazy delete">

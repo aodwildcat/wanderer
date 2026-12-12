@@ -1,3 +1,4 @@
+import { ScanInfoLoader } from '@/hooks/Mapper/components/hpwhs/scanInfo/ScanInfoLoader';
 import { ContextMenuSystem, useContextMenuSystemHandlers } from '@/hooks/Mapper/components/contexts';
 import { Map, MAP_ROOT_ID } from '@/hooks/Mapper/components/map/Map.tsx';
 import { OnMapAddSystemCallback, OnMapSelectionChange } from '@/hooks/Mapper/components/map/map.types.ts';
@@ -324,6 +325,9 @@ export const MapWrapper = ({ onShowJumpPlanner }: MapWrapperProps) => {
       {openCustomLabel != null && (
         <SystemCustomLabelDialog systemId={openCustomLabel} visible setVisible={() => setOpenCustomLabel(null)} />
       )}
+
+      {/* hpwhs fork: keeps the map's scan-age tabs up to date */}
+      <ScanInfoLoader />
 
       {linkSignatureToSystem != null && (
         <SystemLinkSignatureDialog data={linkSignatureToSystem} setVisible={() => updateLinkSignatureToSystem(null)} />

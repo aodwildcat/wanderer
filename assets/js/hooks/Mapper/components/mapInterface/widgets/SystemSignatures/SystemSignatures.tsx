@@ -74,6 +74,7 @@ export const SystemSignatures = () => {
       label={
         <SystemSignaturesHeader
           sigCount={sigCount}
+          scanSignatures={signatures} // hpwhs fork: scan progress
           lazyDeleteValue={settingsSignatures[SETTINGS_KEYS.LAZY_DELETE_SIGNATURES] as boolean}
           pendingCount={deletedSignatures.length}
           undoCountdown={countdown}
