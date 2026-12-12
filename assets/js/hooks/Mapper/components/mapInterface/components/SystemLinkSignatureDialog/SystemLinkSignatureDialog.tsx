@@ -1,5 +1,5 @@
 import { Dialog } from 'primereact/dialog';
-import { useCallback, useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { useSystemInfo } from '@/hooks/Mapper/components/hooks';
 import {
@@ -14,8 +14,11 @@ import { getSystemClassGroup } from '@/hooks/Mapper/components/map/helpers/getSy
 import { parseSignatureCustomInfo } from '@/hooks/Mapper/helpers/parseSignatureCustomInfo';
 import { useMapRootState } from '@/hooks/Mapper/mapRootProvider';
 import { CommandLinkSignatureToSystem, SignatureGroup, SystemSignature } from '@/hooks/Mapper/types';
+import { OutCommand } from '@/hooks/Mapper/types/mapHandlers.ts';
 import { useSystemSignaturesData } from '../../widgets/SystemSignatures/hooks/useSystemSignaturesData';
 import { useLinkSignature } from './hooks/useLinkSignature';
+import { ChainIndexDialog } from './hpwhs/ChainIndexDialog';
+import { ChainPrompt, getChainPrompt, withChainNumber } from './hpwhs/chainIndexPrompt';
 
 const MULTI_DEST_TYPES = MULTI_DEST_WHS.map((type: string) => WORMHOLES_ADDITIONAL_INFO_BY_SHORT_NAME[type].shortName);
 
@@ -39,8 +42,11 @@ interface ExtendedSignatureCustomInfo {
 
 export const SystemLinkSignatureDialog = ({ data, setVisible }: SystemLinkSignatureDialogProps) => {
   const {
-    data: { wormholes },
+    outCommand,
+    data: { wormholes, systemSignatures, systems },
   } = useMapRootState();
+  // hpwhs fork: the hole waiting for its chain number
+  const [pendingChain, setPendingChain] = useState<{ signature: SystemSignature; prompt: ChainPrompt } | null>(null);
 
   // Get system info for the target system
   const { staticInfo: targetSystemInfo, dynamicInfo: targetSystemDynamicInfo } = useSystemInfo({
@@ -107,7 +113,7 @@ export const SystemLinkSignatureDialog = ({ data, setVisible }: SystemLinkSignat
     settings: LINK_SIGNATURE_SETTINGS,
   });
 
-  const { handleLinkSignature } = useLinkSignature({ data, targetSystemClassGroup });
+  const { handleLinkSignature, userSettings } = useLinkSignature({ data, targetSystemClassGroup });
 
   const handleSelect = useCallback(
     async (signature: SystemSignature) => {
@@ -115,11 +121,47 @@ export const SystemLinkSignatureDialog = ({ data, setVisible }: SystemLinkSignat
         return;
       }
 
+      // hpwhs fork: in numeric chain mode, ask for the hole's chain number first.
+      // Settings load when the dialog opens; if they haven't arrived yet, fetch them now.
+      const settings =
+        userSettings ??
+        (await outCommand<{ user_settings?: unknown } | undefined>({ type: OutCommand.getUserSettings, data: null })
+          .then(res => res?.user_settings)
+          .catch(() => null));
+      // Match on id: system updates from the server can arrive without static info
+      const source = systems.find(s => s.id === `${data.solar_system_source}`);
+      const target = systems.find(s => s.id === `${data.solar_system_target}`);
+      const prompt = getChainPrompt({
+        signature,
+        settings: settings as Parameters<typeof getChainPrompt>[0]['settings'],
+        systemSignatures,
+        sourceSystemUuid: source?.id || `${data.solar_system_source}`,
+        sourceSolarSystemId: `${data.solar_system_source}`,
+        sourceSystemTempName: source?.temporary_name,
+        targetSystemUuid: target?.id,
+        targetSolarSystemId: data.solar_system_target?.toString(),
+      });
+      if (prompt) {
+        setPendingChain({ signature, prompt });
+        return;
+      }
+
       await handleLinkSignature(signature);
 
       setVisible(false);
     },
-    [handleLinkSignature, setVisible],
+    [handleLinkSignature, setVisible, systems, systemSignatures, userSettings, data, outCommand],
+  );
+
+  // hpwhs fork: link with the chosen chain number as the hole's temp name
+  const handleChainConfirm = useCallback(
+    async (value: string) => {
+      if (!pendingChain) return;
+      await handleLinkSignature(withChainNumber(pendingChain.signature, pendingChain.prompt, value), true);
+      setPendingChain(null);
+      setVisible(false);
+    },
+    [pendingChain, handleLinkSignature, setVisible],
   );
 
   useEffect(() => {
@@ -147,6 +189,14 @@ export const SystemLinkSignatureDialog = ({ data, setVisible }: SystemLinkSignat
         onSelect={handleSelect}
         filterSignature={filterSignature}
       />
+      {pendingChain && (
+        <ChainIndexDialog
+          prompt={pendingChain.prompt}
+          signatureId={pendingChain.signature.eve_id}
+          onConfirm={handleChainConfirm}
+          onCancel={() => setPendingChain(null)}
+        />
+      )}
     </Dialog>
   );
 };

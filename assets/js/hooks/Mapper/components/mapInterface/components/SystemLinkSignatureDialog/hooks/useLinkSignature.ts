@@ -31,7 +31,9 @@ export const useLinkSignature = ({ data, targetSystemClassGroup }: UseLinkSignat
   }, [outCommand]);
 
   const handleLinkSignature = useCallback(
-    async (signature: SystemSignature) => {
+    // hpwhs fork: forceUpdate saves the hole even when the auto-bookmarker changed nothing
+    // (the chain number prompt has already filled its numbers in)
+    async (signature: SystemSignature, forceUpdate = false) => {
       const { outCommand } = ref.current;
 
       // hpwhs fork: match on id too; system updates from the server can arrive without static info
@@ -64,7 +66,7 @@ export const useLinkSignature = ({ data, targetSystemClassGroup }: UseLinkSignat
         sourceSystem?.temporary_name, // hpwhs fork: chain from temp name, not tag
       );
 
-      if (shouldUpdate) {
+      if (shouldUpdate || forceUpdate) {
         await outCommand({
           type: OutCommand.updateSignatures,
           data: {
@@ -162,5 +164,5 @@ export const useLinkSignature = ({ data, targetSystemClassGroup }: UseLinkSignat
     [data, userSettings, targetSystemClassGroup, systemSignatures, systems, wormholesData],
   );
 
-  return { handleLinkSignature };
+  return { handleLinkSignature, userSettings }; // hpwhs fork: settings for the chain number prompt
 };
