@@ -1,5 +1,5 @@
 import Topbar from '@/hooks/Mapper/components/topbar/Topbar.tsx';
-import { MapInterface } from '@/hooks/Mapper/components/mapInterface/MapInterface.tsx';
+import { ResponsiveMapInterface } from '@/hooks/Mapper/components/hpwhs/mobile/ResponsiveMapInterface';
 import Layout from '@/hooks/Mapper/components/layout/Layout.tsx';
 import { MapWrapper } from '@/hooks/Mapper/components/mapWrapper/MapWrapper.tsx';
 import { useMapRootState } from '@/hooks/Mapper/mapRootProvider';
@@ -51,7 +51,8 @@ export const MapRootContent = ({}: MapRootContentProps) => {
   const [jumpPlannerState, setJumpPlannerState] = useState<JumpPlannerDialogState>(CLOSED_JUMP_PLANNER_STATE);
 
   /* Important Notice - this solution needs for use one instance of MapInterface */
-  const mapInterface = isReady ? <MapInterface /> : null;
+  // hpwhs fork: on phones, a bottom sheet instead of the floating panels
+  const mapInterface = isReady ? <ResponsiveMapInterface /> : null;
 
   const handleShowOnTheMap = useCallback(() => setShowOnTheMap(true), []);
   const handleShowMapSettings = useCallback(() => setShowMapSettings(true), []);
