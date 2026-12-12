@@ -34,10 +34,17 @@ export const useLinkSignature = ({ data, targetSystemClassGroup }: UseLinkSignat
     async (signature: SystemSignature) => {
       const { outCommand } = ref.current;
 
-      const sourceSystem = systems.find((s: any) => s.system_static_info?.solar_system_id === data.solar_system_source);
+      // hpwhs fork: match on id too; system updates from the server can arrive without static info
+      const sourceSystem = systems.find(
+        (s: any) =>
+          s.id === `${data.solar_system_source}` || s.system_static_info?.solar_system_id === data.solar_system_source,
+      );
       const systemUuid = sourceSystem?.id || data.solar_system_source.toString();
 
-      const targetSystem = systems.find((s: any) => s.system_static_info?.solar_system_id === data.solar_system_target);
+      const targetSystem = systems.find(
+        (s: any) =>
+          s.id === `${data.solar_system_target}` || s.system_static_info?.solar_system_id === data.solar_system_target,
+      );
       const targetSystemUuid = targetSystem?.id;
       const targetSolarSystemIdStr = data.solar_system_target?.toString();
 
@@ -62,6 +69,7 @@ export const useLinkSignature = ({ data, targetSystemClassGroup }: UseLinkSignat
           type: OutCommand.updateSignatures,
           data: {
             system_id: `${data.solar_system_source}`,
+            added: [], // hpwhs fork: the server ignores update_signatures without "added"
             updated: [updatedSignature],
             removed: [],
             deleteTimeout: 0,
