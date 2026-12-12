@@ -4,6 +4,7 @@ import { useHotkey } from '@/hooks/Mapper/hooks/useHotkey';
 import { useMapRootState } from '@/hooks/Mapper/mapRootProvider';
 import { useCallback, useMemo, useState } from 'react';
 import { useSignatureUndo } from './hooks/useSignatureUndo';
+import { useSignaturePasteGuard } from '@/hooks/Mapper/components/hpwhs/pasteGuard/useSignaturePasteGuard';
 import { useSystemSignaturesData } from './hooks/useSystemSignaturesData';
 import { SystemSignaturesHeader } from './SystemSignatureHeader';
 import { SystemSignaturesContent } from './SystemSignaturesContent';
@@ -45,6 +46,9 @@ export const SystemSignatures = () => {
     settings: settingsSignatures,
     onLazyDeleteChange: handleLazyDeleteToggle,
   });
+
+  // hpwhs fork: ask before pasting a scan into a system your character isn't in
+  const pasteGuard = useSignaturePasteGuard(systemId, handlePaste, settingsSignatures);
 
   const sigCount = useMemo(() => signatures.length, [signatures]);
   const deletedSignatures = useMemo(() => signatures.filter(s => s.deleted), [signatures]);
@@ -97,7 +101,7 @@ export const SystemSignatures = () => {
           onSelectSignatures={setSelectedSignatures}
           onDeleteSelected={handleDeleteSelected}
           onSelectAll={handleSelectAll}
-          onPaste={handlePaste}
+          onPaste={pasteGuard.guardedPaste}
           hasUnsupportedLanguage={hasUnsupportedLanguage}
           settings={settingsSignatures}
           glowingRows={glowingRows}
@@ -111,6 +115,7 @@ export const SystemSignatures = () => {
           onSave={handleSettingsSave}
         />
       )}
+      {pasteGuard.dialog}
     </Widget>
   );
 };
