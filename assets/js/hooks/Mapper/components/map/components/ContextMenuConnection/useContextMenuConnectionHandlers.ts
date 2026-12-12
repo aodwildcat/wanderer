@@ -5,6 +5,7 @@ import { useMapState } from '../../MapProvider.tsx';
 import { OutCommand } from '@/hooks/Mapper/types/mapHandlers.ts';
 import { ConnectionType, MassState, ShipSizeStatus, SolarSystemConnection, TimeStatus } from '@/hooks/Mapper/types';
 import { ctxManager } from '@/hooks/Mapper/utils/contextManager.ts';
+import { pushUndoEntry } from '@/hooks/Mapper/components/hpwhs/undoDeletes/undoStack';
 
 export const useContextMenuConnectionHandlers = () => {
   const contextMenuRef = useRef<ContextMenu | null>(null);
@@ -25,6 +26,9 @@ export const useContextMenuConnectionHandlers = () => {
     if (!edge) {
       return;
     }
+
+    // hpwhs fork: remember it, so Ctrl+Z can bring it back
+    if (edge.data) pushUndoEntry({ systems: [], connections: [edge.data] });
 
     outCommand({ type: OutCommand.manualDeleteConnection, data: { source: edge.source, target: edge.target } });
     setEdge(undefined);

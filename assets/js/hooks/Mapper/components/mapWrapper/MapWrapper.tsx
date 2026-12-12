@@ -1,4 +1,5 @@
 import { ScanInfoLoader } from '@/hooks/Mapper/components/hpwhs/scanInfo/ScanInfoLoader';
+import { UndoDeletes } from '@/hooks/Mapper/components/hpwhs/undoDeletes/UndoDeletes';
 import { ContextMenuSystem, useContextMenuSystemHandlers } from '@/hooks/Mapper/components/contexts';
 import { Map, MAP_ROOT_ID } from '@/hooks/Mapper/components/map/Map.tsx';
 import { OnMapAddSystemCallback, OnMapSelectionChange } from '@/hooks/Mapper/components/map/map.types.ts';
@@ -328,6 +329,8 @@ export const MapWrapper = ({ onShowJumpPlanner }: MapWrapperProps) => {
 
       {/* hpwhs fork: keeps the map's scan-age tabs up to date */}
       <ScanInfoLoader />
+      {/* hpwhs fork: Ctrl+Z brings back deleted systems and connections */}
+      <UndoDeletes />
 
       {linkSignatureToSystem != null && (
         <SystemLinkSignatureDialog data={linkSignatureToSystem} setVisible={() => updateLinkSignatureToSystem(null)} />
