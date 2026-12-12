@@ -36,7 +36,10 @@ defmodule WandererApp.RouteBuilderClient do
       count: count || 1
     }
 
-    case Req.post(url, Keyword.merge([json: payload], @timeout_opts)) do
+    # hpwhs fork: with no route builder configured, or a request that raises, upstream
+    # crashed the whole map page and it reconnected in a loop (the map flickered).
+    # Now Routes By just shows nothing.
+    case post_route_builder(url, payload) do
       {:ok, %{status: status, body: body}} when status in [200, 201] ->
         {:ok, body}
 
@@ -48,6 +51,16 @@ defmodule WandererApp.RouteBuilderClient do
         Logger.error("[RouteBuilderClient] Request failed: #{inspect(reason)}")
         {:error, reason}
     end
+  end
+
+  defp post_route_builder(url, payload) do
+    if WandererApp.Env.custom_route_base_url() in [nil, ""] do
+      {:error, :route_builder_not_configured}
+    else
+      Req.post(url, Keyword.merge([json: payload], @timeout_opts))
+    end
+  rescue
+    error -> {:error, error}
   end
 
   defp destinations_for(type, security_type, routes_settings) do
