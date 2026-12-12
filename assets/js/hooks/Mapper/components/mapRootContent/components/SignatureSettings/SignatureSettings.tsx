@@ -165,7 +165,7 @@ export const SignatureSettings = ({ systemId, show, onHide, signatureData }: Map
           targetSystemUuid,
           targetSolarSystemIdStr,
           getSystemStaticInfo(solarSystemIdStr)?.statics,
-          currentSystem?.tag,
+          currentSystem?.temporary_name, // hpwhs fork: chain from temp name, not tag
         );
         out = updatedSignature;
       }

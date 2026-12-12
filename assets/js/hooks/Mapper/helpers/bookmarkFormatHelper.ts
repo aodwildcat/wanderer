@@ -9,7 +9,11 @@ import {
 } from '@/hooks/Mapper/components/map/constants';
 import { ALL_DEST_TYPES_MAP, MULTI_DEST_WHS } from '@/hooks/Mapper/constants';
 import { ShipSizeStatus } from '@/hooks/Mapper/types/connection';
-import { indexFromTempName, tempNameDiffersFromIndex } from '@/hooks/Mapper/helpers/hpwhs/tempNameIndex';
+import {
+  indexFromTempName,
+  parentChainFromSystemTempName,
+  tempNameDiffersFromIndex,
+} from '@/hooks/Mapper/helpers/hpwhs/tempNameIndex';
 
 const getTimeStatusString = (status?: TimeStatus, mapping?: Record<string, string>): string => {
   switch (status) {
@@ -128,12 +132,20 @@ export const calculateBookmarkIndex = (
   // hpwhs fork: the auto temp name mode, and this hole's own temp name
   tempNameMode?: string,
   ownTempName?: string | null,
+  // hpwhs fork: the temp name of the system the hole is in
+  currentSystemTempName?: string | null,
 ): { index: number; chained: string; chainedLetters: string; fromTempName?: boolean } => {
   let parentBookmarkIndex: string | undefined;
   let parentBookmarkIndexLetters: string | undefined;
   let oldestParentTime = Infinity;
 
+  // hpwhs fork: a chain number in the system's temp name is the parent chain;
+  // only when it has none do we look for the parent hole among loaded signatures.
+  const pinnedParent = parentChainFromSystemTempName(currentSystemTempName, separator);
+  if (pinnedParent !== undefined) parentBookmarkIndex = pinnedParent ?? undefined;
+
   for (const [sysId, sigs] of Object.entries(systemSignatures)) {
+    if (pinnedParent !== undefined) break;
     if (sysId === currentSystemUuid || sysId === currentSolarSystemId) continue;
 
     const parentSigs = sigs.filter(sig => sig.linked_system?.solar_system_id?.toString() === currentSolarSystemId);
@@ -457,7 +469,8 @@ export const handleAutoBookmark = async (
   targetSystemUuid?: string,
   targetSolarSystemId?: string,
   currentSystemStatics?: string[],
-  currentSystemTag?: string | null,
+  // hpwhs fork: the system's temp name, used instead of its tag for the chain
+  currentSystemTempName?: string | null,
 ): Promise<{ updatedSignature: SystemSignature; shouldUpdate: boolean }> => {
   let updatedSignature = signature;
   let shouldUpdate = false;
@@ -516,9 +529,10 @@ export const handleAutoBookmark = async (
       signature.eve_id,
       currentSettings?.bookmark_wormholes_start_at_zero,
       separator,
-      currentSettings?.system_auto_tag === 'chain_index' ? currentSystemTag : undefined,
+      undefined, // hpwhs fork: tags are not used for the chain
       currentSettings?.bookmark_auto_temp_name,
       signature.temporary_name,
+      currentSystemTempName,
     );
     // hpwhs fork: a hole renamed to something that isn't an index keeps its old index
     if (bookmarkIndex == null || calculated.fromTempName) {

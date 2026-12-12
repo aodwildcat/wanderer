@@ -49,3 +49,23 @@ export const tempNameDiffersFromIndex = (
     mode === 'chain_index' ? (info.bookmark_index_chained ?? String(info.bookmark_index)) : String(info.bookmark_index);
   return name !== stored;
 };
+
+/**
+ * The parent chain a system's temp name pins, for numbering the holes inside it.
+ * Linking a hole copies its temp name ("121") onto the system it leads to, and only the
+ * first hole linked in does that, so the system's temp name is the chain it hangs off.
+ *
+ * Returns the chain ("121", "1-2-1"), null for an explicit root ("0" or "00"),
+ * or undefined when the name isn't a chain number (empty, "home", letters): the caller
+ * then falls back to looking for the parent hole among loaded signatures.
+ */
+export const parentChainFromSystemTempName = (
+  tempName: string | null | undefined,
+  separator: string = '',
+): string | null | undefined => {
+  const name = tempName?.trim();
+  if (!name) return undefined;
+  if (name === '0' || name === '00') return null;
+  const parts = separator ? name.split(separator) : [name];
+  return parts.every(part => DIGITS.test(part)) ? name : undefined;
+};

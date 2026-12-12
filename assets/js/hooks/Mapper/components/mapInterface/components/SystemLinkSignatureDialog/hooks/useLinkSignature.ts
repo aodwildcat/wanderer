@@ -54,7 +54,7 @@ export const useLinkSignature = ({ data, targetSystemClassGroup }: UseLinkSignat
         targetSystemUuid,
         targetSolarSystemIdStr,
         getSystemStaticInfo(data.solar_system_source)?.statics,
-        sourceSystem?.tag,
+        sourceSystem?.temporary_name, // hpwhs fork: chain from temp name, not tag
       );
 
       if (shouldUpdate) {

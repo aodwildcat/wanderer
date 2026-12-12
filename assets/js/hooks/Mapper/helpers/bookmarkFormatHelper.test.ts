@@ -55,9 +55,11 @@ describe('numeric chain indices after reload', () => {
     expect(updatedSignature.temporary_name).toBe('1');
   });
 
-  it('does not treat a sequential system tag as a chain prefix', async () => {
+  // hpwhs fork: this value is now the system's temp name, which sets the chain whatever
+  // the system auto tag setting is (upstream ignored a tag here when tags weren't chains).
+  it('uses the system temp name as the chain prefix regardless of the tag setting', async () => {
     const { updatedSignature } = await autoBookmark('11', {}, { system_auto_tag: 'index' });
-    expect(updatedSignature.temporary_name).toBe('1');
+    expect(updatedSignature.temporary_name).toBe('111');
   });
 
   it('honors zero-based indices', async () => {
