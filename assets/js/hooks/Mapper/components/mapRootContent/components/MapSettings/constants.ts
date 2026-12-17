@@ -8,7 +8,7 @@ import {
 import { SettingsListItem, UserSettingsRemoteProps } from './types.ts';
 
 export const DEFAULT_REMOTE_SETTINGS = {
-  [UserSettingsRemoteProps.link_signature_on_splash]: false,
+  [UserSettingsRemoteProps.link_signature_on_splash]: true, // hpwhs fork: on by default
   [UserSettingsRemoteProps.select_on_spash]: false,
   [UserSettingsRemoteProps.delete_connection_with_sigs]: false,
   [UserSettingsRemoteProps.bookmark_name_format]: '',
