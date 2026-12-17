@@ -16,6 +16,7 @@ export enum UserSettingsRemoteProps {
   // hpwhs fork: when wormhole holes get their number
   index_after_jump = 'index_after_jump',
   index_on_paste = 'index_on_paste',
+  bookmark_return_name_format = 'bookmark_return_name_format', // hpwhs fork
 }
 
 export type UserSettingsRemote = {
@@ -33,6 +34,7 @@ export type UserSettingsRemote = {
   bookmark_return_hole_symbol: string;
   index_after_jump?: boolean; // hpwhs fork
   index_on_paste?: boolean; // hpwhs fork
+  bookmark_return_name_format?: string; // hpwhs fork
 };
 
 export type UserSettings = UserSettingsRemote & InterfaceStoredSettings;

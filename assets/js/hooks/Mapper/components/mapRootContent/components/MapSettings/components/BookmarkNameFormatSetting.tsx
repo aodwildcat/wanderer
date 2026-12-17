@@ -38,6 +38,8 @@ const VARIABLES = [
   { id: '{time_status}', desc: 'Time remaining (e.g., 1H, 4H, 16H)' },
   { id: '{mass_status}', desc: 'Mass remaining (e.g., Destab, Crit)' },
   { id: '{temporary_name}', desc: 'Temporary name if set' },
+  // hpwhs fork
+  { id: '{temporary_name_current}', desc: 'Temporary name of the system the signature is in (e.g., 12)' },
   { id: '{description}', desc: 'Custom description' },
   { id: '{direction}', desc: 'Wormhole direction (e.g., In, Out)' },
   { id: '{spawn_type}', desc: 'Spawn type for outgoing wormholes (e.g., Static, Wandering)' },
@@ -159,9 +161,20 @@ const CLASS_OPTIONS = [
   { key: 'class_drifter', label: 'Drifter', defaultVal: 'Drifter' },
 ];
 
-export const BookmarkNameFormatSetting = () => {
+// hpwhs fork: prop/label let the same box edit the Return Bookmark Name Format too
+type BookmarkNameFormatSettingProps = {
+  prop?: UserSettingsRemoteProps.bookmark_name_format | UserSettingsRemoteProps.bookmark_return_name_format;
+  label?: string;
+  showAdvancedMappings?: boolean;
+};
+
+export const BookmarkNameFormatSetting = ({
+  prop = UserSettingsRemoteProps.bookmark_name_format,
+  label = 'Bookmark Name Format',
+  showAdvancedMappings = true,
+}: BookmarkNameFormatSettingProps = {}) => {
   const { settings, updateSetting } = useMapSettings();
-  const formatStr = settings.bookmark_name_format || '';
+  const formatStr = settings[prop] || '';
   const customMapping = settings.bookmark_custom_mapping || EMPTY_MAPPING;
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -183,7 +196,9 @@ export const BookmarkNameFormatSetting = () => {
 
     const chainNum = isZero ? `0${sep}0${sep}1` : `1${sep}1${sep}2`;
     const chainLet = isZero ? `A${sep}0${sep}1` : `A${sep}1${sep}2`;
-    const currentIndex = isZero ? 1 : 2;
+    // hpwhs fork: a return hole has no number, so the return format previews without one
+    const isReturnFormat = prop === UserSettingsRemoteProps.bookmark_return_name_format;
+    const currentIndex = isReturnFormat ? '' : isZero ? 1 : 2;
 
     const dummySig: SystemSignature = {
       ...DUMMY_SIG_BASE,
@@ -191,8 +206,8 @@ export const BookmarkNameFormatSetting = () => {
       custom_info: JSON.stringify({
         time_status: TimeStatus._1h,
         mass_status: MassState.verge,
-        bookmark_index_chained: chainNum,
-        bookmark_index_chained_letters: chainLet,
+        bookmark_index_chained: isReturnFormat ? '' : chainNum,
+        bookmark_index_chained_letters: isReturnFormat ? '' : chainLet,
       }),
     };
 
@@ -227,14 +242,15 @@ export const BookmarkNameFormatSetting = () => {
       'preview_sys',
       undefined,
       ['V283'],
+      isZero ? `0${sep}0` : `1${sep}1`, // hpwhs fork: {temporary_name_current} preview
     );
-  }, [localFormat, settings.bookmark_wormholes_start_at_zero, localMapping]);
+  }, [localFormat, settings.bookmark_wormholes_start_at_zero, localMapping, prop]);
 
   const handleBlur = useCallback(() => {
     if (localFormat !== formatStr) {
-      updateSetting(UserSettingsRemoteProps.bookmark_name_format, localFormat);
+      updateSetting(prop, localFormat);
     }
-  }, [localFormat, formatStr, updateSetting]);
+  }, [localFormat, formatStr, updateSetting, prop]);
 
   const insertVariable = useCallback((variable: string) => {
     const input = inputRef.current;
@@ -243,7 +259,7 @@ export const BookmarkNameFormatSetting = () => {
       const end = input.selectionEnd || 0;
       const newFormat = localFormat.substring(0, start) + variable + localFormat.substring(end);
       setLocalFormat(newFormat);
-      updateSetting(UserSettingsRemoteProps.bookmark_name_format, newFormat);
+      updateSetting(prop, newFormat);
 
       setTimeout(() => {
         input.focus();
@@ -252,15 +268,15 @@ export const BookmarkNameFormatSetting = () => {
     } else {
       const newFormat = localFormat + variable;
       setLocalFormat(newFormat);
-      updateSetting(UserSettingsRemoteProps.bookmark_name_format, newFormat);
+      updateSetting(prop, newFormat);
     }
-  }, [localFormat, updateSetting]);
+  }, [localFormat, updateSetting, prop]);
 
   const resetToDefault = useCallback(() => {
     const defaultFormat = '{chain_index} {sig_letters} {dest_type} {size} {mass_status} {time_status}';
     setLocalFormat(defaultFormat);
-    updateSetting(UserSettingsRemoteProps.bookmark_name_format, defaultFormat);
-  }, [updateSetting]);
+    updateSetting(prop, defaultFormat);
+  }, [updateSetting, prop]);
 
   const renderCustomMappingInputs = (options: { key: string; label: string; defaultVal: string }[]) => {
     return options.map(opt => (
@@ -280,7 +296,7 @@ export const BookmarkNameFormatSetting = () => {
   return (
     <div className="flex flex-col gap-3 mt-2">
       <div className="flex justify-between items-end">
-        <label className="text-[var(--gray-200)] text-[13px] select-none">Bookmark Name Format</label>
+        <label className="text-[var(--gray-200)] text-[13px] select-none">{label}</label>
         <WdButton size="small" outlined onClick={resetToDefault} className="text-xs py-1 px-2 h-auto min-h-[24px]">
           Reset to Default
         </WdButton>
@@ -317,7 +333,7 @@ export const BookmarkNameFormatSetting = () => {
         </ul>
       </div>
 
-      <div className="mt-2">
+      {showAdvancedMappings && <div className="mt-2">
         <WdButton
           className="text-xs w-full justify-center bg-stone-800 hover:bg-stone-700 border-stone-700 text-stone-300 py-1"
           onClick={() => setShowAdvanced(!showAdvanced)}
@@ -378,7 +394,7 @@ export const BookmarkNameFormatSetting = () => {
             </div>
           </div>
         )}
-      </div>
+      </div>}
     </div>
   );
 };

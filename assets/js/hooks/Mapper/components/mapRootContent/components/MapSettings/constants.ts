@@ -22,6 +22,7 @@ export const DEFAULT_REMOTE_SETTINGS = {
   [UserSettingsRemoteProps.bookmark_return_hole_symbol]: '',
   [UserSettingsRemoteProps.index_after_jump]: false, // hpwhs fork
   [UserSettingsRemoteProps.index_on_paste]: false, // hpwhs fork
+  [UserSettingsRemoteProps.bookmark_return_name_format]: '', // hpwhs fork
 };
 
 export const AUTO_FORMAT_OPTIONS = [
@@ -47,6 +48,7 @@ export const UserSettingsRemoteList = [
   UserSettingsRemoteProps.bookmark_return_hole_symbol,
   UserSettingsRemoteProps.index_after_jump, // hpwhs fork
   UserSettingsRemoteProps.index_on_paste, // hpwhs fork
+  UserSettingsRemoteProps.bookmark_return_name_format, // hpwhs fork
 ];
 
 // export const COMMON_CHECKBOXES_PROPS: SettingsListItem[] = [

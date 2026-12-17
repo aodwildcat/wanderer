@@ -2,6 +2,7 @@ import { useMapRootState } from '@/hooks/Mapper/mapRootProvider';
 import { useMapSettings } from '@/hooks/Mapper/components/mapRootContent/components/MapSettings/MapSettingsProvider.tsx';
 import { BOOKMARKS_SETTINGS_PROPS } from '../constants.ts';
 import { BookmarkNameFormatSetting } from './BookmarkNameFormatSetting';
+import { UserSettingsRemoteProps } from '../types';
 
 export const BookmarksSettings = () => {
   const {
@@ -28,6 +29,13 @@ export const BookmarksSettings = () => {
       <div className="flex flex-col gap-1 mt-2">{BOOKMARKS_SETTINGS_PROPS.map(renderSettingItem)}</div>
 
       <BookmarkNameFormatSetting />
+
+      {/* hpwhs fork: used instead of the format above when copying a return hole's bookmark */}
+      <BookmarkNameFormatSetting
+        prop={UserSettingsRemoteProps.bookmark_return_name_format}
+        label="Return Bookmark Name Format"
+        showAdvancedMappings={false}
+      />
     </div>
   );
 };

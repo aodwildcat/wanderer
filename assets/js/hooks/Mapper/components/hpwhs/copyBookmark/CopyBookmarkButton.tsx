@@ -4,6 +4,7 @@ import { MouseEvent, useCallback } from 'react';
 
 import { getSystemClassGroup } from '@/hooks/Mapper/components/map/helpers/getSystemClassGroup';
 import { copyToClipboard, formatBookmarkName } from '@/hooks/Mapper/helpers/bookmarkFormatHelper';
+import { isLinkedReturnHole, pickBookmarkFormat } from '@/hooks/Mapper/helpers/hpwhs/returnBookmarkFormat';
 import { parseSignatureCustomInfo } from '@/hooks/Mapper/helpers/parseSignatureCustomInfo';
 import { useMapRootState } from '@/hooks/Mapper/mapRootProvider';
 import { getSystemStaticInfo } from '@/hooks/Mapper/mapRootProvider/hooks/useLoadSystemStatic';
@@ -13,6 +14,7 @@ import { OutCommand } from '@/hooks/Mapper/types/mapHandlers';
 
 type BookmarkSettings = {
   bookmark_name_format?: string;
+  bookmark_return_name_format?: string;
   bookmark_wormholes_start_at_zero?: boolean;
   bookmark_custom_mapping?: Record<string, string>;
 };
@@ -20,7 +22,7 @@ type BookmarkSettings = {
 export const CopyBookmarkButton = ({ signature, systemId }: { signature: SystemSignature; systemId: string }) => {
   const {
     outCommand,
-    data: { wormholesData, systemSignatures },
+    data: { wormholesData, systemSignatures, systems },
   } = useMapRootState();
   const { show } = useToast();
 
@@ -37,7 +39,8 @@ export const CopyBookmarkButton = ({ signature, systemId }: { signature: SystemS
         .then(res => res?.user_settings)
         .catch(() => null);
 
-      const format = settings?.bookmark_name_format;
+      // a return hole uses the Return Bookmark Name Format, when one is set
+      const format = pickBookmarkFormat(settings, isLinkedReturnHole(signature));
       if (!format) {
         show({
           severity: 'warn',
@@ -56,18 +59,19 @@ export const CopyBookmarkButton = ({ signature, systemId }: { signature: SystemS
         destClass,
         index ?? '',
         wormholesData,
-        !!settings.bookmark_wormholes_start_at_zero,
-        settings.bookmark_custom_mapping,
+        !!settings?.bookmark_wormholes_start_at_zero,
+        settings?.bookmark_custom_mapping,
         systemSignatures,
         systemId,
         systemId,
         getSystemStaticInfo(systemId)?.statics,
+        systems.find(s => s.id === `${systemId}`)?.temporary_name,
       );
 
       await copyToClipboard(text);
       show({ severity: 'success', summary: 'Bookmark copied', detail: text, life: 2500 });
     },
-    [outCommand, show, signature, systemId, wormholesData, systemSignatures],
+    [outCommand, show, signature, systemId, wormholesData, systemSignatures, systems],
   );
 
   if (signature.group !== SignatureGroup.Wormhole) return null;

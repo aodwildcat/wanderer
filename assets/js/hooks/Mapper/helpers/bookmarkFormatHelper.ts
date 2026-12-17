@@ -9,6 +9,7 @@ import {
 } from '@/hooks/Mapper/components/map/constants';
 import { ALL_DEST_TYPES_MAP, MULTI_DEST_WHS } from '@/hooks/Mapper/constants';
 import { ShipSizeStatus } from '@/hooks/Mapper/types/connection';
+import { pickBookmarkFormat, targetLinksBack } from '@/hooks/Mapper/helpers/hpwhs/returnBookmarkFormat';
 import {
   indexFromTempName,
   parentChainFromSystemTempName,
@@ -246,6 +247,8 @@ export const formatBookmarkName = (
   currentSystemId?: string,
   currentSolarSystemId?: string,
   currentSystemStatics?: string[],
+  // hpwhs fork: temp name of the system the signature is in, for {temporary_name_current}
+  currentSystemTempName?: string | null,
 ): string => {
   let result = formatStr;
   const info = parseSignatureCustomInfo(signature.custom_info);
@@ -425,6 +428,8 @@ export const formatBookmarkName = (
 
   // Replace {temporary_name} -> signature.temporary_name
   result = result.replace(/\{temporary_name\}/g, () => signature.temporary_name || '');
+  // hpwhs fork: {temporary_name_current} -> temp name of the system the signature is in
+  result = result.replace(/\{temporary_name_current\}/g, () => currentSystemTempName || '');
 
   // Replace {description} -> signature.description
   result = result.replace(/\{description\}/g, () => signature.description || '');
@@ -479,7 +484,9 @@ export const handleAutoBookmark = async (
 
   if (
     signature.group !== SignatureGroup.Wormhole ||
-    (!currentSettings?.bookmark_name_format && !currentSettings?.bookmark_auto_temp_name)
+    (!currentSettings?.bookmark_name_format &&
+      !currentSettings?.bookmark_return_name_format && // hpwhs fork
+      !currentSettings?.bookmark_auto_temp_name)
   ) {
     return { updatedSignature, shouldUpdate };
   }
@@ -608,9 +615,14 @@ export const handleAutoBookmark = async (
     shouldUpdate = true;
   }
 
-  if (currentSettings?.bookmark_name_format && currentSettings?.bookmark_auto_copy !== false) {
+  // hpwhs fork: a return hole is copied with the return bookmark format, when one is set
+  const formatToCopy = pickBookmarkFormat(
+    currentSettings,
+    isReturnHole || targetLinksBack(systemSignatures, targetSystemUuid, targetSolarSystemId, currentSolarSystemId),
+  );
+  if (formatToCopy && currentSettings?.bookmark_auto_copy !== false) {
     const formattedStr = formatBookmarkName(
-      currentSettings.bookmark_name_format,
+      formatToCopy,
       updatedSignature,
       targetSystemClassGroup,
       bookmarkIndexToUse,
@@ -621,6 +633,7 @@ export const handleAutoBookmark = async (
       currentSystemId,
       currentSolarSystemId,
       currentSystemStatics,
+      currentSystemTempName, // hpwhs fork
     );
 
     // Run this synchronously to avoid clipboard issues if possible
