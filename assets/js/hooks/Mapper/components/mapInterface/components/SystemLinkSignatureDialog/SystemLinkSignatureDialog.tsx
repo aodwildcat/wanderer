@@ -19,6 +19,7 @@ import { useSystemSignaturesData } from '../../widgets/SystemSignatures/hooks/us
 import { useLinkSignature } from './hooks/useLinkSignature';
 import { ChainIndexDialog } from './hpwhs/ChainIndexDialog';
 import { ChainPrompt, getChainPrompt, withChainNumber } from './hpwhs/chainIndexPrompt';
+import { leadsToExistingSystem } from '@/hooks/Mapper/helpers/hpwhs/existingSystemLink';
 
 const MULTI_DEST_TYPES = MULTI_DEST_WHS.map((type: string) => WORMHOLES_ADDITIONAL_INFO_BY_SHORT_NAME[type].shortName);
 
@@ -43,7 +44,7 @@ interface ExtendedSignatureCustomInfo {
 export const SystemLinkSignatureDialog = ({ data, setVisible }: SystemLinkSignatureDialogProps) => {
   const {
     outCommand,
-    data: { wormholes, systemSignatures, systems },
+    data: { wormholes, systemSignatures, systems, connections },
   } = useMapRootState();
   // hpwhs fork: the hole waiting for its chain number
   const [pendingChain, setPendingChain] = useState<{ signature: SystemSignature; prompt: ChainPrompt } | null>(null);
@@ -131,16 +132,20 @@ export const SystemLinkSignatureDialog = ({ data, setVisible }: SystemLinkSignat
       // Match on id: system updates from the server can arrive without static info
       const source = systems.find(s => s.id === `${data.solar_system_source}`);
       const target = systems.find(s => s.id === `${data.solar_system_target}`);
-      const prompt = getChainPrompt({
-        signature,
-        settings: settings as Parameters<typeof getChainPrompt>[0]['settings'],
-        systemSignatures,
-        sourceSystemUuid: source?.id || `${data.solar_system_source}`,
-        sourceSolarSystemId: `${data.solar_system_source}`,
-        sourceSystemTempName: source?.temporary_name,
-        targetSystemUuid: target?.id,
-        targetSolarSystemId: data.solar_system_target?.toString(),
-      });
+      // hpwhs fork: no number to ask for when the hole leads to a system already on the map
+      const toExisting = leadsToExistingSystem(connections, data.solar_system_source, data.solar_system_target);
+      const prompt = toExisting
+        ? null
+        : getChainPrompt({
+            signature,
+            settings: settings as Parameters<typeof getChainPrompt>[0]['settings'],
+            systemSignatures,
+            sourceSystemUuid: source?.id || `${data.solar_system_source}`,
+            sourceSolarSystemId: `${data.solar_system_source}`,
+            sourceSystemTempName: source?.temporary_name,
+            targetSystemUuid: target?.id,
+            targetSolarSystemId: data.solar_system_target?.toString(),
+          });
       if (prompt) {
         setPendingChain({ signature, prompt });
         return;
@@ -150,7 +155,7 @@ export const SystemLinkSignatureDialog = ({ data, setVisible }: SystemLinkSignat
 
       setVisible(false);
     },
-    [handleLinkSignature, setVisible, systems, systemSignatures, userSettings, data, outCommand],
+    [handleLinkSignature, setVisible, systems, systemSignatures, userSettings, data, outCommand, connections],
   );
 
   // hpwhs fork: link with the chosen chain number as the hole's temp name

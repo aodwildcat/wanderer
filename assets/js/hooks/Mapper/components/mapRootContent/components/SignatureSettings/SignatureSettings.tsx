@@ -6,6 +6,7 @@ import { getSystemClassGroup } from '@/hooks/Mapper/components/map/helpers/getSy
 import { SystemsSettingsProvider } from '@/hooks/Mapper/components/mapRootContent/components/SignatureSettings/Provider.tsx';
 import { WdButton } from '@/hooks/Mapper/components/ui-kit';
 import { handleAutoBookmark } from '@/hooks/Mapper/helpers/bookmarkFormatHelper.ts';
+import { leadsToExistingSystem } from '@/hooks/Mapper/helpers/hpwhs/existingSystemLink';
 import { parseSignatureCustomInfo } from '@/hooks/Mapper/helpers/parseSignatureCustomInfo';
 import { useMapRootState } from '@/hooks/Mapper/mapRootProvider';
 import { getSystemStaticInfo } from '@/hooks/Mapper/mapRootProvider/hooks/useLoadSystemStatic';
@@ -33,7 +34,7 @@ export interface MapSettingsProps {
 export const SignatureSettings = ({ systemId, show, onHide, signatureData }: MapSettingsProps) => {
   const {
     outCommand,
-    data: { systemSignatures, systems, wormholesData },
+    data: { systemSignatures, systems, wormholesData, connections },
   } = useMapRootState();
 
   const signatureForm = useForm<Partial<SystemSignaturePrepared>>({});
@@ -166,6 +167,9 @@ export const SignatureSettings = ({ systemId, show, onHide, signatureData }: Map
           targetSolarSystemIdStr,
           getSystemStaticInfo(solarSystemIdStr)?.statics,
           currentSystem?.temporary_name, // hpwhs fork: chain from temp name, not tag
+          // hpwhs fork: only when it is newly linked, so a numbered hole keeps its number
+          signatureData.linked_system?.solar_system_id?.toString() !== targetSolarSystemIdStr &&
+            leadsToExistingSystem(connections, solarSystemIdStr, targetSolarSystemIdStr),
         );
         out = updatedSignature;
       }
@@ -208,6 +212,7 @@ export const SignatureSettings = ({ systemId, show, onHide, signatureData }: Map
       systems,
       wormholesData,
       userSettings,
+      connections,
     ],
   );
 

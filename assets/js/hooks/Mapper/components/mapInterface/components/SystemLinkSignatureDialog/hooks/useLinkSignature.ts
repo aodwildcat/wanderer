@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { handleAutoBookmark, numberToLetters } from '@/hooks/Mapper/helpers/bookmarkFormatHelper.ts';
+import { leadsToExistingSystem } from '@/hooks/Mapper/helpers/hpwhs/existingSystemLink';
 import { parseSignatureCustomInfo } from '@/hooks/Mapper/helpers/parseSignatureCustomInfo';
 import { useMapRootState } from '@/hooks/Mapper/mapRootProvider';
 import { getSystemStaticInfo } from '@/hooks/Mapper/mapRootProvider/hooks/useLoadSystemStatic';
@@ -16,7 +17,7 @@ export interface UseLinkSignatureProps {
 export const useLinkSignature = ({ data, targetSystemClassGroup }: UseLinkSignatureProps) => {
   const {
     outCommand,
-    data: { systemSignatures, systems, wormholesData },
+    data: { systemSignatures, systems, wormholesData, connections },
   } = useMapRootState();
 
   const ref = useRef({ outCommand });
@@ -64,6 +65,7 @@ export const useLinkSignature = ({ data, targetSystemClassGroup }: UseLinkSignat
         targetSolarSystemIdStr,
         getSystemStaticInfo(data.solar_system_source)?.statics,
         sourceSystem?.temporary_name, // hpwhs fork: chain from temp name, not tag
+        leadsToExistingSystem(connections, data.solar_system_source, data.solar_system_target), // hpwhs fork
       );
 
       if (shouldUpdate || forceUpdate) {
@@ -161,7 +163,7 @@ export const useLinkSignature = ({ data, targetSystemClassGroup }: UseLinkSignat
         }
       }
     },
-    [data, userSettings, targetSystemClassGroup, systemSignatures, systems, wormholesData],
+    [data, userSettings, targetSystemClassGroup, systemSignatures, systems, wormholesData, connections],
   );
 
   return { handleLinkSignature, userSettings }; // hpwhs fork: settings for the chain number prompt

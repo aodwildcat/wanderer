@@ -471,6 +471,8 @@ export const handleAutoBookmark = async (
   currentSystemStatics?: string[],
   // hpwhs fork: the system's temp name, used instead of its tag for the chain
   currentSystemTempName?: string | null,
+  // hpwhs fork: the hole leads to a system already on the map, so it gets no number
+  leadsToExisting = false,
 ): Promise<{ updatedSignature: SystemSignature; shouldUpdate: boolean }> => {
   let updatedSignature = signature;
   let shouldUpdate = false;
@@ -505,6 +507,24 @@ export const handleAutoBookmark = async (
       symbol = currentSettings.bookmark_return_hole_symbol || '';
       if (symbol === ' ') symbol = '';
     }
+  }
+
+  // hpwhs fork: treat a hole into a system already on the map like a return hole
+  const noNumberLink = !isReturnHole && leadsToExisting;
+  // the temp name it was given automatically (e.g. at paste), which then goes too
+  const autoGivenNames =
+    info.bookmark_index != null
+      ? [
+          info.bookmark_index_chained,
+          info.bookmark_index_chained_letters,
+          `${info.bookmark_index}`,
+          numberToLetters(info.bookmark_index, currentSettings?.bookmark_wormholes_start_at_zero),
+        ].filter(Boolean)
+      : [];
+  if (noNumberLink) {
+    isReturnHole = true;
+    symbol = currentSettings?.bookmark_return_hole_ignore ? currentSettings.bookmark_return_hole_symbol || '' : '';
+    if (symbol === ' ') symbol = '';
   }
 
   if (isReturnHole) {
@@ -569,10 +589,23 @@ export const handleAutoBookmark = async (
         autoName = info.bookmark_index_chained_letters || info.bookmark_index_chained || bookmarkIndexToUse.toString();
         break;
     }
-    if (autoName !== '' || isReturnHole) {
+    // hpwhs fork: with no symbol, leave the hole's temp name as it was
+    if ((autoName !== '' || isReturnHole) && !(noNumberLink && autoName === '')) {
       updatedSignature = { ...updatedSignature, temporary_name: autoName };
       shouldUpdate = true;
     }
+  }
+
+  // hpwhs fork: a number given automatically before linking is cleared (null leaves the
+  // target system's own temp name alone)
+  if (
+    noNumberLink &&
+    symbol === '' &&
+    updatedSignature.temporary_name &&
+    autoGivenNames.includes(updatedSignature.temporary_name)
+  ) {
+    updatedSignature = { ...updatedSignature, temporary_name: null as unknown as string };
+    shouldUpdate = true;
   }
 
   if (currentSettings?.bookmark_name_format && currentSettings?.bookmark_auto_copy !== false) {
