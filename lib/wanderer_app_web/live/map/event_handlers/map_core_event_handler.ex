@@ -308,7 +308,10 @@ defmodule WandererAppWeb.MapCoreEventHandler do
         "system_auto_tag",
         "system_custom_label_name",
         "bookmark_return_hole_ignore",
-        "bookmark_return_hole_symbol"
+        "bookmark_return_hole_symbol",
+        # hpwhs fork: when wormhole holes get their number
+        "index_after_jump",
+        "index_on_paste"
       ])
       |> Jason.encode!()
 

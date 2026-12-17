@@ -13,6 +13,9 @@ export enum UserSettingsRemoteProps {
   system_custom_label_name = 'system_custom_label_name',
   bookmark_return_hole_ignore = 'bookmark_return_hole_ignore',
   bookmark_return_hole_symbol = 'bookmark_return_hole_symbol',
+  // hpwhs fork: when wormhole holes get their number
+  index_after_jump = 'index_after_jump',
+  index_on_paste = 'index_on_paste',
 }
 
 export type UserSettingsRemote = {
@@ -28,6 +31,8 @@ export type UserSettingsRemote = {
   system_custom_label_name: string;
   bookmark_return_hole_ignore: boolean;
   bookmark_return_hole_symbol: string;
+  index_after_jump?: boolean; // hpwhs fork
+  index_on_paste?: boolean; // hpwhs fork
 };
 
 export type UserSettings = UserSettingsRemote & InterfaceStoredSettings;

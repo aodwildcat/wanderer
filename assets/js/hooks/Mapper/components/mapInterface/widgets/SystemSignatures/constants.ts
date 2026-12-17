@@ -26,7 +26,7 @@ export const FINAL_DURATION_MS = 10000;
 
 export const COMPACT_MAX_WIDTH = 260;
 export const MEDIUM_MAX_WIDTH = 380;
-export const OTHER_COLUMNS_WIDTH = 276;
+export const OTHER_COLUMNS_WIDTH = 296; // hpwhs fork: +20 for the copy bookmark button
 
 export const GROUPS_LIST = [
   SignatureGroup.GasSite,

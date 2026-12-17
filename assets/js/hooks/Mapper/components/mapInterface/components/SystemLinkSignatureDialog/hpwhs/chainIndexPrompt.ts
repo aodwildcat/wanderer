@@ -21,6 +21,8 @@ type Settings = {
   bookmark_wormholes_start_at_zero?: boolean;
   bookmark_return_hole_ignore?: boolean;
   bookmark_custom_mapping?: { chain_separator?: string };
+  index_after_jump?: boolean;
+  index_on_paste?: boolean;
 };
 
 type PromptInput = {
@@ -45,7 +47,11 @@ export const getChainPrompt = ({
   targetSystemUuid,
   targetSolarSystemId,
 }: PromptInput): ChainPrompt | null => {
-  if (settings?.bookmark_auto_temp_name !== 'chain_index') return null;
+  // Only with "Assign Index after jump" on, and in numeric chain mode.
+  if (!settings?.index_after_jump || settings.bookmark_auto_temp_name !== 'chain_index') return null;
+  // With "Assign Index on wormhole paste" on, a hole numbered at paste keeps its number.
+  const existingIndex = parseSignatureCustomInfo(signature.custom_info).bookmark_index;
+  if (settings.index_on_paste && typeof existingIndex === 'number') return null;
 
   // A return hole gets the return-hole symbol, not a number: nothing to ask.
   if (settings.bookmark_return_hole_ignore) {
@@ -87,10 +93,9 @@ export const getChainPrompt = ({
       ? calculated.chainedLetters.slice(0, calculated.chainedLetters.length - String(calculated.index).length)
       : undefined;
 
-  const existing = parseSignatureCustomInfo(signature.custom_info).bookmark_index;
   return {
     prefix,
-    suggested: typeof existing === 'number' ? existing : calculated.index,
+    suggested: typeof existingIndex === 'number' ? existingIndex : calculated.index,
     taken,
     letterPrefix,
     startAtZero: !!settings.bookmark_wormholes_start_at_zero,

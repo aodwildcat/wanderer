@@ -20,6 +20,8 @@ export const DEFAULT_REMOTE_SETTINGS = {
   [UserSettingsRemoteProps.system_custom_label_name]: '',
   [UserSettingsRemoteProps.bookmark_return_hole_ignore]: false,
   [UserSettingsRemoteProps.bookmark_return_hole_symbol]: '',
+  [UserSettingsRemoteProps.index_after_jump]: false, // hpwhs fork
+  [UserSettingsRemoteProps.index_on_paste]: false, // hpwhs fork
 };
 
 export const AUTO_FORMAT_OPTIONS = [
@@ -43,6 +45,8 @@ export const UserSettingsRemoteList = [
   UserSettingsRemoteProps.system_custom_label_name,
   UserSettingsRemoteProps.bookmark_return_hole_ignore,
   UserSettingsRemoteProps.bookmark_return_hole_symbol,
+  UserSettingsRemoteProps.index_after_jump, // hpwhs fork
+  UserSettingsRemoteProps.index_on_paste, // hpwhs fork
 ];
 
 // export const COMMON_CHECKBOXES_PROPS: SettingsListItem[] = [
@@ -94,6 +98,17 @@ export const SIGNATURES_CHECKBOXES_PROPS: SettingsListItem[] = [
   {
     prop: InterfaceStoredSettingsProps.isShowUnsplashedSignatures,
     label: 'Show unsplashed signatures',
+    type: 'checkbox',
+  },
+  // hpwhs fork: when wormhole holes get their number
+  {
+    prop: UserSettingsRemoteProps.index_after_jump,
+    label: 'Assign Index after jump',
+    type: 'checkbox',
+  },
+  {
+    prop: UserSettingsRemoteProps.index_on_paste,
+    label: 'Assign Index on wormhole paste',
     type: 'checkbox',
   },
 ];

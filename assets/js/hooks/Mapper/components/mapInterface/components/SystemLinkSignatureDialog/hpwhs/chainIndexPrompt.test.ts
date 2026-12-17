@@ -12,7 +12,11 @@ const sig = (eve_id: string, extra: Partial<SystemSignature> = {}): SystemSignat
   ...extra,
 });
 
-const chain = { bookmark_auto_temp_name: 'chain_index', bookmark_name_format: '{chain_index} {sig}' };
+const chain = {
+  bookmark_auto_temp_name: 'chain_index',
+  bookmark_name_format: '{chain_index} {sig}',
+  index_after_jump: true,
+};
 
 const base = {
   sourceSystemUuid: 'src',
@@ -22,12 +26,30 @@ const base = {
 };
 
 describe('chain number prompt', () => {
+  it('only asks with "Assign Index after jump" on', () => {
+    const prompt = getChainPrompt({
+      ...base,
+      signature: sig('ABC-123'),
+      settings: { ...chain, index_after_jump: false },
+      systemSignatures: {},
+    });
+    expect(prompt).toBeNull();
+  });
+
+  it('does not ask again for a hole numbered at paste', () => {
+    const signature = { ...sig('ABC-123'), custom_info: JSON.stringify({ bookmark_index: 3 }) };
+    expect(
+      getChainPrompt({ ...base, signature, settings: { ...chain, index_on_paste: true }, systemSignatures: {} }),
+    ).toBeNull();
+    expect(getChainPrompt({ ...base, signature, settings: chain, systemSignatures: {} })?.suggested).toBe(3);
+  });
+
   it('only asks in numeric chain mode', () => {
     for (const mode of ['', 'index', 'index_letter', 'chain_index_letters']) {
       const prompt = getChainPrompt({
         ...base,
         signature: sig('ABC-123'),
-        settings: { bookmark_auto_temp_name: mode },
+        settings: { bookmark_auto_temp_name: mode, index_after_jump: true },
         systemSignatures: {},
       });
       expect(prompt).toBeNull();

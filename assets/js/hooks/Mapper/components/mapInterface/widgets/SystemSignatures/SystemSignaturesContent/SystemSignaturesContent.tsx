@@ -36,6 +36,7 @@ import { SETTINGS_KEYS, SIGNATURE_WINDOW_ID, SignatureSettingsType } from '@/hoo
 import { useClipboard, useHotkey } from '@/hooks/Mapper/hooks';
 import useMaxWidth from '@/hooks/Mapper/hooks/useMaxWidth';
 import { useMapRootState } from '@/hooks/Mapper/mapRootProvider';
+import { CopyBookmarkButton } from '@/hooks/Mapper/components/hpwhs/copyBookmark/CopyBookmarkButton';
 import { useToast } from '@/hooks/Mapper/ToastProvider';
 import { formatSignaturesForClipboard } from '../helpers/formatSignaturesForClipboard';
 import { isSignatureEnabledByFilters } from '../helpers/isSignatureEnabledByFilters';
@@ -336,6 +337,14 @@ export const SystemSignaturesContent = ({
               body={renderColIcon}
               bodyClassName="p-0 px-1"
               style={{ maxWidth: 26, minWidth: 26, width: 26 }}
+            />
+            {/* hpwhs fork: copy the hole's bookmark name */}
+            <Column
+              field="hpwhs_bookmark"
+              header=""
+              body={sig => <CopyBookmarkButton signature={sig} systemId={systemId} />}
+              bodyClassName="p-0"
+              style={{ maxWidth: 20, minWidth: 20, width: 20 }}
             />
             <Column
               field="eve_id"

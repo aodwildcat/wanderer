@@ -6,6 +6,7 @@ import { useCallback, useMemo, useRef } from 'react';
 import { getDeletionTimeoutMs } from '../constants';
 import { getActualSigs, prepareUpdatePayload } from '../helpers';
 import { UseFetchingParams } from './types';
+import { usePasteIndexer } from '@/hooks/Mapper/components/hpwhs/pasteIndex/usePasteIndexer';
 
 type GetSignaturesResponse = {
   signatures?: SystemSignature[];
@@ -20,6 +21,7 @@ export const useSignatureFetching = ({ systemId, settings, signaturesRef, setSig
   const systemIdRef = useRef(systemId);
   const latestGetRequestRef = useRef(0);
   systemIdRef.current = systemId;
+  const indexPasted = usePasteIndexer(); // hpwhs fork
 
   const deleteTimeout = useMemo(() => {
     const lazyDelete = settings[SETTINGS_KEYS.LAZY_DELETE_SIGNATURES] as boolean;
@@ -59,10 +61,19 @@ export const useSignatureFetching = ({ systemId, settings, signaturesRef, setSig
   }, [characters, systemId, outCommand, update, setSignatures]);
 
   const handleUpdateSignatures = useCallback(
-    async (newList: ExtendedSystemSignature[], updateOnly: boolean, skipUpdateUntouched?: boolean) => {
+    // hpwhs fork: fromPaste numbers pasted wormholes when "Assign Index on wormhole paste" is on
+    async (
+      newList: ExtendedSystemSignature[],
+      updateOnly: boolean,
+      skipUpdateUntouched?: boolean,
+      fromPaste = false,
+    ) => {
       const actualSigs = getActualSigs(signaturesRef.current, newList, updateOnly, skipUpdateUntouched);
 
-      const { added, updated, removed } = actualSigs;
+      const { removed } = actualSigs;
+      const { added, updated } = fromPaste
+        ? await indexPasted(systemId, signaturesRef.current, actualSigs)
+        : actualSigs;
 
       if (updated.length !== 0 || added.length !== 0 || removed.length !== 0) {
         await outCommand({
@@ -71,7 +82,7 @@ export const useSignatureFetching = ({ systemId, settings, signaturesRef, setSig
         });
       }
     },
-    [systemId, deleteTimeout, outCommand, signaturesRef],
+    [systemId, deleteTimeout, outCommand, signaturesRef, indexPasted],
   );
 
   return {
