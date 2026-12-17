@@ -116,6 +116,12 @@ defmodule WandererAppWeb.MapLive do
   def handle_event("hpwhs_eol_times", body, socket),
     do: WandererAppWeb.Hpwhs.EolTimes.handle_event(body, socket)
 
+  # hpwhs fork: Tracked Characters widget for managers and admins (list and untrack).
+  @impl true
+  def handle_event(event, body, socket)
+      when event in ["hpwhs_tracked_characters", "hpwhs_untrack_character"],
+      do: WandererAppWeb.Hpwhs.TrackedCharacters.handle_event(event, body, socket)
+
   @impl true
   def handle_event(event, body, socket) do
     # hpwhs fork: lets users edit the map without a tracked character.

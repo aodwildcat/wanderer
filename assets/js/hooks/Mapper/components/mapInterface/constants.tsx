@@ -10,6 +10,7 @@ import {
   WRoutesBy,
   WSystemKills,
 } from '@/hooks/Mapper/components/mapInterface/widgets';
+import { TrackedCharactersWidget } from '@/hooks/Mapper/components/hpwhs/trackedCharacters/TrackedCharactersWidget';
 
 export const CURRENT_WINDOWS_VERSION = 9;
 export const WINDOWS_LOCAL_STORE_KEY = 'windows:settings:v2';
@@ -24,6 +25,7 @@ export enum WidgetsIds {
   kills = 'kills',
   comments = 'comments',
   userRoutes = 'userRoutes',
+  trackedCharacters = 'hpwhsTrackedCharacters', // hpwhs fork (managers and admins)
 }
 
 export const STORED_VISIBLE_WIDGETS_DEFAULT = [
@@ -97,6 +99,14 @@ export const DEFAULT_WIDGETS: WindowProps[] = [
     zIndex: 0,
     content: () => <CommentsWidget />,
   },
+  // hpwhs fork: tracked characters with untrack, for managers and admins
+  {
+    id: WidgetsIds.trackedCharacters,
+    position: { x: 530, y: 10 },
+    size: { width: 300, height: 300 },
+    zIndex: 0,
+    content: () => <TrackedCharactersWidget />,
+  },
 ];
 
 type WidgetsCheckboxesType = {
@@ -141,4 +151,8 @@ export const WIDGETS_CHECKBOXES_PROPS: WidgetsCheckboxesType = [
     id: WidgetsIds.comments,
     label: 'Comments',
   },
+  { id: WidgetsIds.trackedCharacters, label: 'Tracked Characters' }, // hpwhs fork (managers and admins)
 ];
+
+// hpwhs fork: widgets only map managers and admins can switch on
+export const MANAGER_ONLY_WIDGETS: WidgetsIds[] = [WidgetsIds.trackedCharacters];

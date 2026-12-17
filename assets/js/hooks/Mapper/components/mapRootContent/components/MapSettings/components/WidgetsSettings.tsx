@@ -1,5 +1,11 @@
 import { PrettySwitchbox } from '@/hooks/Mapper/components/mapRootContent/components/MapSettings/components/index.ts';
-import { WIDGETS_CHECKBOXES_PROPS, WidgetsIds } from '@/hooks/Mapper/components/mapInterface/constants.tsx';
+import {
+  MANAGER_ONLY_WIDGETS,
+  WIDGETS_CHECKBOXES_PROPS,
+  WidgetsIds,
+} from '@/hooks/Mapper/components/mapInterface/constants.tsx';
+import { useMapCheckPermissions } from '@/hooks/Mapper/mapRootProvider/hooks/api';
+import { UserPermission } from '@/hooks/Mapper/types';
 import { useMapRootState } from '@/hooks/Mapper/mapRootProvider';
 import { useCallback } from 'react';
 import { WdButton } from '@/hooks/Mapper/components/ui-kit';
@@ -9,6 +15,7 @@ export interface WidgetsSettingsProps {}
 // eslint-disable-next-line no-empty-pattern
 export const WidgetsSettings = ({}: WidgetsSettingsProps) => {
   const { windowsSettings, toggleWidgetVisibility, resetWidgets } = useMapRootState();
+  const isManager = useMapCheckPermissions([UserPermission.MANAGE_MAP]); // hpwhs fork
 
   const handleWidgetSettingsChange = useCallback(
     (widget: WidgetsIds) => toggleWidgetVisibility(widget),
@@ -18,7 +25,8 @@ export const WidgetsSettings = ({}: WidgetsSettingsProps) => {
   return (
     <div className="flex flex-col h-full gap-2">
       <div>
-        {WIDGETS_CHECKBOXES_PROPS.map(widget => (
+        {/* hpwhs fork: manager-only widgets are hidden from everyone else */}
+        {WIDGETS_CHECKBOXES_PROPS.filter(w => isManager || !MANAGER_ONLY_WIDGETS.includes(w.id)).map(widget => (
           <PrettySwitchbox
             key={widget.id}
             label={widget.label}

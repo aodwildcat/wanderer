@@ -49,6 +49,12 @@ export const useStoreWidgets = ({ windowsSettings, windowsSettingsUpdate }: UseS
       const isCheckedPrev = visible.includes(widgetId);
       if (!isCheckedPrev) {
         const maxZIndex = Math.max(...windows.map(w => w.zIndex));
+        // hpwhs fork: a widget added after the layout was saved gets its default place
+        if (!windows.some(w => w.id === widgetId)) {
+          // eslint-disable-next-line @typescript-eslint/no-unused-vars
+          const { content, ...added } = DEFAULT_WIDGETS.find(w => w.id === widgetId) ?? ({} as WindowProps);
+          if (added.id) windows = [...windows, added];
+        }
         return {
           ...x,
           windows: windows.map(wnd => {
