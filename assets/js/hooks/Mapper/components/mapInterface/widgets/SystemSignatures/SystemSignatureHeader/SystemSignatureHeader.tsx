@@ -1,4 +1,5 @@
 import { ScanProgress } from '@/hooks/Mapper/components/hpwhs/scanInfo/ScanProgress';
+import { ReturnBookmarkButton } from '@/hooks/Mapper/components/hpwhs/copyBookmark/ReturnBookmarkButton';
 import { SystemSignature } from '@/hooks/Mapper/types';
 import { useRef } from 'react';
 import {
@@ -58,6 +59,12 @@ export const SystemSignaturesHeader = ({
             </div>
           )}
           {!isNotSelectedSystem && <SystemView systemId={systemId} className="select-none text-center" hideRegion />}
+          {/* hpwhs fork: copy the return bookmark before the return hole is linked */}
+          {!isNotSelectedSystem && (
+            <LayoutEventBlocker className="flex ml-1">
+              <ReturnBookmarkButton systemId={systemId} />
+            </LayoutEventBlocker>
+          )}
         </div>
 
         {/* hpwhs fork: % scanned and scan age */}
