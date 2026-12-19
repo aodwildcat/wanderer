@@ -11,6 +11,7 @@ import {
   WSystemKills,
 } from '@/hooks/Mapper/components/mapInterface/widgets';
 import { TrackedCharactersWidget } from '@/hooks/Mapper/components/hpwhs/trackedCharacters/TrackedCharactersWidget';
+import { EveScoutWidget } from '@/hooks/Mapper/components/hpwhs/eveScout/EveScoutWidget';
 
 export const CURRENT_WINDOWS_VERSION = 9;
 export const WINDOWS_LOCAL_STORE_KEY = 'windows:settings:v2';
@@ -26,6 +27,8 @@ export enum WidgetsIds {
   comments = 'comments',
   userRoutes = 'userRoutes',
   trackedCharacters = 'hpwhsTrackedCharacters', // hpwhs fork (managers and admins)
+  thera = 'hpwhsThera', // hpwhs fork
+  turnur = 'hpwhsTurnur', // hpwhs fork
 }
 
 export const STORED_VISIBLE_WIDGETS_DEFAULT = [
@@ -107,6 +110,21 @@ export const DEFAULT_WIDGETS: WindowProps[] = [
     zIndex: 0,
     content: () => <TrackedCharactersWidget />,
   },
+  // hpwhs fork: Thera and Turnur connections from EVE-Scout
+  {
+    id: WidgetsIds.thera,
+    position: { x: 10, y: 320 },
+    size: { width: 560, height: 360 },
+    zIndex: 0,
+    content: () => <EveScoutWidget hub="thera" />,
+  },
+  {
+    id: WidgetsIds.turnur,
+    position: { x: 580, y: 320 },
+    size: { width: 560, height: 300 },
+    zIndex: 0,
+    content: () => <EveScoutWidget hub="turnur" />,
+  },
 ];
 
 type WidgetsCheckboxesType = {
@@ -152,6 +170,8 @@ export const WIDGETS_CHECKBOXES_PROPS: WidgetsCheckboxesType = [
     label: 'Comments',
   },
   { id: WidgetsIds.trackedCharacters, label: 'Tracked Characters' }, // hpwhs fork (managers and admins)
+  { id: WidgetsIds.thera, label: 'Thera Connections' }, // hpwhs fork
+  { id: WidgetsIds.turnur, label: 'Turnur Connections' }, // hpwhs fork
 ];
 
 // hpwhs fork: widgets only map managers and admins can switch on

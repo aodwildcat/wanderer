@@ -122,6 +122,11 @@ defmodule WandererAppWeb.MapLive do
       when event in ["hpwhs_tracked_characters", "hpwhs_untrack_character"],
       do: WandererAppWeb.Hpwhs.TrackedCharacters.handle_event(event, body, socket)
 
+  # hpwhs fork: Thera and Turnur widgets (connections from EVE-Scout).
+  @impl true
+  def handle_event("hpwhs_eve_scout", body, socket),
+    do: WandererAppWeb.Hpwhs.EveScout.handle_event(body, socket)
+
   @impl true
   def handle_event(event, body, socket) do
     # hpwhs fork: lets users edit the map without a tracked character.
