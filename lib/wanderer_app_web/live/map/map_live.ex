@@ -127,6 +127,11 @@ defmodule WandererAppWeb.MapLive do
   def handle_event("hpwhs_eve_scout", body, socket),
     do: WandererAppWeb.Hpwhs.EveScout.handle_event(body, socket)
 
+  # hpwhs fork: Map Signatures widget (every signature on the map).
+  @impl true
+  def handle_event("hpwhs_map_signatures", body, socket),
+    do: WandererAppWeb.Hpwhs.MapSignatures.handle_event(body, socket)
+
   @impl true
   def handle_event(event, body, socket) do
     # hpwhs fork: lets users edit the map without a tracked character.

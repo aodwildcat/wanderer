@@ -12,6 +12,7 @@ import {
 } from '@/hooks/Mapper/components/mapInterface/widgets';
 import { TrackedCharactersWidget } from '@/hooks/Mapper/components/hpwhs/trackedCharacters/TrackedCharactersWidget';
 import { EveScoutWidget } from '@/hooks/Mapper/components/hpwhs/eveScout/EveScoutWidget';
+import { MapSignaturesWidget } from '@/hooks/Mapper/components/hpwhs/mapSignatures/MapSignaturesWidget';
 
 export const CURRENT_WINDOWS_VERSION = 9;
 export const WINDOWS_LOCAL_STORE_KEY = 'windows:settings:v2';
@@ -29,6 +30,7 @@ export enum WidgetsIds {
   trackedCharacters = 'hpwhsTrackedCharacters', // hpwhs fork (managers and admins)
   thera = 'hpwhsThera', // hpwhs fork
   turnur = 'hpwhsTurnur', // hpwhs fork
+  mapSignatures = 'hpwhsMapSignatures', // hpwhs fork
 }
 
 export const STORED_VISIBLE_WIDGETS_DEFAULT = [
@@ -125,6 +127,14 @@ export const DEFAULT_WIDGETS: WindowProps[] = [
     zIndex: 0,
     content: () => <EveScoutWidget hub="turnur" />,
   },
+  // hpwhs fork: every signature on the map, filterable
+  {
+    id: WidgetsIds.mapSignatures,
+    position: { x: 10, y: 10 },
+    size: { width: 560, height: 360 },
+    zIndex: 0,
+    content: () => <MapSignaturesWidget />,
+  },
 ];
 
 type WidgetsCheckboxesType = {
@@ -172,6 +182,7 @@ export const WIDGETS_CHECKBOXES_PROPS: WidgetsCheckboxesType = [
   { id: WidgetsIds.trackedCharacters, label: 'Tracked Characters' }, // hpwhs fork (managers and admins)
   { id: WidgetsIds.thera, label: 'Thera Connections' }, // hpwhs fork
   { id: WidgetsIds.turnur, label: 'Turnur Connections' }, // hpwhs fork
+  { id: WidgetsIds.mapSignatures, label: 'Map Signatures' }, // hpwhs fork
 ];
 
 // hpwhs fork: widgets only map managers and admins can switch on
