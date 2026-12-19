@@ -6,6 +6,7 @@ import { getBackgroundClass, getShapeClass } from '@/hooks/Mapper/components/map
 import { MouseEvent, useCallback, useRef, useState } from 'react';
 import { Commands } from '@/hooks/Mapper/types';
 import { emitMapEvent } from '@/hooks/Mapper/events';
+import { RouteTempName } from '@/hooks/Mapper/components/hpwhs/routeTempName/RouteTempName';
 
 export type RouteSystemProps = {
   destination: number;
@@ -49,15 +50,19 @@ export const RouteSystem = ({
         position={TooltipPosition.top}
         // targetSelector={`.tooltip-route-sys_${destination}_${solar_system_id}`}
         content={() => (
-          <SystemViewStandalone
-            className="mx-[4px]"
-            security={security}
-            system_class={system_class}
-            class_title={class_title}
-            solar_system_name={solar_system_name}
-            region_name={region_name}
-            solar_system_id={solar_system_id}
-          />
+          <div className="flex items-center">
+            <SystemViewStandalone
+              className="mx-[4px]"
+              security={security}
+              system_class={system_class}
+              class_title={class_title}
+              solar_system_name={solar_system_name}
+              region_name={region_name}
+              solar_system_id={solar_system_id}
+            />
+            {/* hpwhs fork: the system's temporary name, if it has one */}
+            <RouteTempName solarSystemId={solar_system_id} />
+          </div>
         )}
       />
       <div
