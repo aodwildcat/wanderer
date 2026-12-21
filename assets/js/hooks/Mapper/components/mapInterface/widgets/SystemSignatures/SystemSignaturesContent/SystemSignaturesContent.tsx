@@ -1,3 +1,4 @@
+import clsx from 'clsx';
 import { PrimeIcons } from 'primereact/api';
 import { Column } from 'primereact/column';
 import {
@@ -37,6 +38,7 @@ import { useClipboard, useHotkey } from '@/hooks/Mapper/hooks';
 import useMaxWidth from '@/hooks/Mapper/hooks/useMaxWidth';
 import { useMapRootState } from '@/hooks/Mapper/mapRootProvider';
 import { CopyBookmarkButton } from '@/hooks/Mapper/components/hpwhs/copyBookmark/CopyBookmarkButton';
+import { useDataTableColumns } from '@/hooks/Mapper/components/hpwhs/resizableColumns/useColumnWidths';
 import { useToast } from '@/hooks/Mapper/ToastProvider';
 import { formatSignaturesForClipboard } from '../helpers/formatSignaturesForClipboard';
 import { isSignatureEnabledByFilters } from '../helpers/isSignatureEnabledByFilters';
@@ -89,6 +91,8 @@ export const SystemSignaturesContent = ({
   const [selectedSignatureForDialog, setSelectedSignatureForDialog] = useState<SystemSignature | null>(null);
   const [showSignatureSettings, setShowSignatureSettings] = useState(false);
   const [nameColumnWidth, setNameColumnWidth] = useState('auto');
+  // hpwhs fork: drag-to-resize columns, remembered per browser
+  const rc = useDataTableColumns('systemSignatures');
   const [hoveredSignature, setHoveredSignature] = useState<SystemSignature | null>(null);
 
   const {
@@ -311,6 +315,7 @@ export const SystemSignaturesContent = ({
             />
           )}
           <DataTable
+            key={rc.version}
             value={filteredSignatures}
             size="small"
             selectionMode="multiple"
@@ -318,8 +323,8 @@ export const SystemSignaturesContent = ({
             metaKeySelection
             onSelectionChange={handleSelectSignatures}
             dataKey="eve_id"
-            className="min-h-0 w-full flex-1 select-none"
-            resizableColumns={false}
+            className={clsx('min-h-0 w-full flex-1 select-none', rc.tableClassName)}
+            {...rc.tableProps}
             rowHover
             selectAll
             onRowDoubleClick={handleRowClick}
@@ -336,7 +341,7 @@ export const SystemSignaturesContent = ({
               header=""
               body={renderColIcon}
               bodyClassName="p-0 px-1"
-              style={{ maxWidth: 26, minWidth: 26, width: 26 }}
+              {...rc.col('icon', { maxWidth: 26, minWidth: 26, width: 26 }, true)}
             />
             {/* hpwhs fork: copy the hole's bookmark name */}
             <Column
@@ -344,13 +349,13 @@ export const SystemSignaturesContent = ({
               header=""
               body={sig => <CopyBookmarkButton signature={sig} systemId={systemId} />}
               bodyClassName="p-0"
-              style={{ maxWidth: 20, minWidth: 20, width: 20 }}
+              {...rc.col('hpwhs_bookmark', { maxWidth: 20, minWidth: 20, width: 20 }, true)}
             />
             <Column
               field="eve_id"
               header="Id"
               bodyClassName="text-ellipsis overflow-hidden whitespace-nowrap"
-              style={{ maxWidth: 72, minWidth: 72, width: 72 }}
+              {...rc.col('eve_id', { maxWidth: 72, minWidth: 72, width: 72 })}
               sortable
             />
             {showGroupColumn && (
@@ -358,7 +363,7 @@ export const SystemSignaturesContent = ({
                 field="group"
                 header="Group"
                 bodyClassName="text-ellipsis overflow-hidden whitespace-nowrap"
-                style={{ maxWidth: 110, minWidth: 110, width: 110 }}
+                {...rc.col('group', { maxWidth: 110, minWidth: 110, width: 110 })}
                 body={sig => sig.group ?? ''}
                 hidden={isCompact}
                 sortable
@@ -369,7 +374,7 @@ export const SystemSignaturesContent = ({
                 field="info"
                 header="Info"
                 bodyClassName="text-ellipsis overflow-hidden whitespace-nowrap"
-                style={{ maxWidth: nameColumnWidth }}
+                {...rc.col('info', { maxWidth: nameColumnWidth })}
                 hidden={isCompact || isMedium}
                 body={renderInfoColumn}
                 sortable
@@ -381,6 +386,7 @@ export const SystemSignaturesContent = ({
                 field="description"
                 header="Description"
                 bodyClassName="text-ellipsis overflow-hidden whitespace-nowrap"
+                {...rc.col('description')}
                 hidden={isCompact}
                 body={renderDescription}
                 sortable
@@ -392,7 +398,7 @@ export const SystemSignaturesContent = ({
                 header="Added"
                 dataType="date"
                 body={renderAddedTimeLeft}
-                style={{ minWidth: 70, maxWidth: 80 }}
+                {...rc.col('inserted_at', { minWidth: 70, maxWidth: 80 })}
                 bodyClassName="ssc-header text-ellipsis overflow-hidden whitespace-nowrap"
                 sortable
               />
@@ -403,7 +409,7 @@ export const SystemSignaturesContent = ({
                 header="Updated"
                 dataType="date"
                 body={renderUpdatedTimeLeft}
-                style={{ minWidth: 70, maxWidth: 80 }}
+                {...rc.col('updated_at', { minWidth: 70, maxWidth: 80 })}
                 bodyClassName="text-ellipsis overflow-hidden whitespace-nowrap"
                 sortable
               />
@@ -414,6 +420,7 @@ export const SystemSignaturesContent = ({
                 field="character_name"
                 header="Character"
                 bodyClassName="w-[70px] text-ellipsis overflow-hidden whitespace-nowrap"
+                {...rc.col('character_name')}
                 sortable
               ></Column>
             )}
@@ -428,7 +435,7 @@ export const SystemSignaturesContent = ({
                     </WdTooltipWrapper>
                   </div>
                 )}
-                style={{ maxWidth: 26, minWidth: 26, width: 26 }}
+                {...rc.col('edit', { maxWidth: 26, minWidth: 26, width: 26 }, true)}
                 bodyClassName="p-0 pl-1 pr-2"
               />
             )}

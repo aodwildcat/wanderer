@@ -9,6 +9,7 @@ import { StructureItem } from '../helpers/structureTypes';
 import { useHotkey } from '@/hooks/Mapper/hooks';
 import classes from './SystemStructuresContent.module.scss';
 import { renderOwnerCell, renderTypeCell, renderTimerCell } from '../renders/cellRenders';
+import { useDataTableColumns } from '@/hooks/Mapper/components/hpwhs/resizableColumns/useColumnWidths';
 
 interface SystemStructuresContentProps {
   structures: StructureItem[];
@@ -19,6 +20,8 @@ export const SystemStructuresContent: React.FC<SystemStructuresContentProps> = (
   const [selectedRow, setSelectedRow] = useState<StructureItem | null>(null);
   const [editingItem, setEditingItem] = useState<StructureItem | null>(null);
   const [showEditDialog, setShowEditDialog] = useState(false);
+  // hpwhs fork: drag-to-resize columns, remembered per browser
+  const rc = useDataTableColumns('systemStructures');
 
   const handleRowClick = (e: DataTableRowClickEvent) => {
     const row = e.data as StructureItem;
@@ -57,9 +60,11 @@ export const SystemStructuresContent: React.FC<SystemStructuresContentProps> = (
       ) : (
         <div className="flex-1">
           <DataTable
+            key={rc.version}
             value={visibleStructures}
             dataKey="id"
-            className={clsx(classes.Table, 'w-full select-none h-full')}
+            className={clsx(classes.Table, 'w-full select-none h-full', rc.tableClassName)}
+            {...rc.tableProps}
             size="small"
             sortMode="single"
             rowHover
@@ -78,52 +83,52 @@ export const SystemStructuresContent: React.FC<SystemStructuresContentProps> = (
             <Column
               header="Type"
               body={renderTypeCell}
-              style={{
+              {...rc.col('type', {
                 width: '160px',
                 whiteSpace: 'nowrap',
                 overflow: 'hidden',
                 textOverflow: 'ellipsis',
-              }}
+              })}
             />
             <Column
               field="name"
               header="Name"
-              style={{
+              {...rc.col('name', {
                 width: '120px',
                 whiteSpace: 'nowrap',
                 overflow: 'hidden',
                 textOverflow: 'ellipsis',
-              }}
+              })}
             />
             <Column
               header="Owner"
               body={renderOwnerCell}
-              style={{
+              {...rc.col('owner', {
                 width: '120px',
                 whiteSpace: 'nowrap',
                 overflow: 'hidden',
                 textOverflow: 'ellipsis',
-              }}
+              })}
             />
             <Column
               field="status"
               header="Status"
-              style={{
+              {...rc.col('status', {
                 width: '100px',
                 whiteSpace: 'nowrap',
                 overflow: 'hidden',
                 textOverflow: 'ellipsis',
-              }}
+              })}
             />
             <Column
               header="Timer"
               body={renderTimerCell}
-              style={{
+              {...rc.col('timer', {
                 width: '110px',
                 whiteSpace: 'nowrap',
                 overflow: 'hidden',
                 textOverflow: 'ellipsis',
-              }}
+              })}
             />
             <Column
               body={(rowData: StructureItem) => (
@@ -136,13 +141,17 @@ export const SystemStructuresContent: React.FC<SystemStructuresContentProps> = (
                   }}
                 />
               )}
-              style={{
-                width: '40px',
-                textAlign: 'center',
-                whiteSpace: 'nowrap',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-              }}
+              {...rc.col(
+                'edit',
+                {
+                  width: '40px',
+                  textAlign: 'center',
+                  whiteSpace: 'nowrap',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                },
+                true,
+              )}
             />
           </DataTable>
         </div>
