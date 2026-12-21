@@ -13,6 +13,7 @@ import {
   WORMHOLE_CLASS_STYLES,
   WORMHOLES_ADDITIONAL_INFO,
 } from '@/hooks/Mapper/components/map/constants.ts';
+import { usePlainTableColumns } from '@/hooks/Mapper/components/hpwhs/resizableColumns/useColumnWidths';
 import { useMapRootState } from '@/hooks/Mapper/mapRootProvider';
 import { OutCommand, ShipSizeStatus } from '@/hooks/Mapper/types';
 
@@ -63,7 +64,11 @@ const TimeCell = ({ expiresAt, now }: { expiresAt: string; now: number }) => {
   );
 };
 
+type Columns = ReturnType<typeof usePlainTableColumns>;
+
 const HeaderCell = ({
+  col,
+  columns,
   label,
   sortKey,
   sort,
@@ -71,6 +76,8 @@ const HeaderCell = ({
   className,
   title,
 }: {
+  col: string;
+  columns: Columns;
   label: string;
   sortKey?: SortKey;
   sort: { key: SortKey; desc: boolean };
@@ -79,6 +86,7 @@ const HeaderCell = ({
   title?: string;
 }) => (
   <th
+    {...columns.thProps(col)}
     title={title}
     className={clsx('px-1 py-1 font-normal text-left select-none', sortKey && 'cursor-pointer', className)}
     onClick={sortKey ? () => onSort(sortKey) : undefined}
@@ -87,6 +95,7 @@ const HeaderCell = ({
     {sortKey && sort.key === sortKey && (
       <i className={clsx('pi ml-1 text-[9px]', sort.desc ? 'pi-sort-amount-down' : 'pi-sort-amount-up-alt')} />
     )}
+    {columns.handle(col)}
   </th>
 );
 
@@ -100,6 +109,7 @@ export const EveScoutContent = ({ hub }: { hub: EveScoutHub }) => {
   const [now, setNow] = useState(() => Date.now());
   const [sort, setSort] = useState<{ key: SortKey; desc: boolean }>({ key: 'time', desc: true });
   const [narrow, setNarrow] = useState(false);
+  const columns = usePlainTableColumns(`eveScout-${hub}`);
   const boxRef = useRef<HTMLDivElement>(null);
 
   const load = useCallback(async () => {
@@ -151,17 +161,60 @@ export const EveScoutContent = ({ hub }: { hub: EveScoutHub }) => {
         <div className="p-2 text-stone-400">EVE-Scout lists no {hubName} connections right now.</div>
       ) : (
         <div className="flex-1 overflow-auto custom-scrollbar">
-          <table className="w-full border-collapse">
+          <table
+            {...columns.tableProps(
+              ['sec', 'system', ...(narrow ? [] : ['region']), 'hubSig', 'size', 'sig', 'type', 'left'],
+              'w-full border-collapse',
+            )}
+          >
             <thead className="sticky top-0 bg-stone-900 text-stone-500 z-[1]">
               <tr>
-                <HeaderCell label="sec" sortKey="security" sort={sort} onSort={onSort} />
-                <HeaderCell label="system" sortKey="system" sort={sort} onSort={onSort} />
-                {!narrow && <HeaderCell label="region" sortKey="region" sort={sort} onSort={onSort} />}
-                <HeaderCell label={hubName} title={`Signature in ${hubName}`} sort={sort} onSort={onSort} />
-                <HeaderCell label="size" sort={sort} onSort={onSort} />
-                <HeaderCell label="sig" title="Signature in the system" sort={sort} onSort={onSort} />
-                <HeaderCell label="type" sort={sort} onSort={onSort} />
-                <HeaderCell label="left" sortKey="time" sort={sort} onSort={onSort} className="text-right" />
+                <HeaderCell col="sec" columns={columns} label="sec" sortKey="security" sort={sort} onSort={onSort} />
+                <HeaderCell
+                  col="system"
+                  columns={columns}
+                  label="system"
+                  sortKey="system"
+                  sort={sort}
+                  onSort={onSort}
+                />
+                {!narrow && (
+                  <HeaderCell
+                    col="region"
+                    columns={columns}
+                    label="region"
+                    sortKey="region"
+                    sort={sort}
+                    onSort={onSort}
+                  />
+                )}
+                <HeaderCell
+                  col="hubSig"
+                  columns={columns}
+                  label={hubName}
+                  title={`Signature in ${hubName}`}
+                  sort={sort}
+                  onSort={onSort}
+                />
+                <HeaderCell col="size" columns={columns} label="size" sort={sort} onSort={onSort} />
+                <HeaderCell
+                  col="sig"
+                  columns={columns}
+                  label="sig"
+                  title="Signature in the system"
+                  sort={sort}
+                  onSort={onSort}
+                />
+                <HeaderCell col="type" columns={columns} label="type" sort={sort} onSort={onSort} />
+                <HeaderCell
+                  col="left"
+                  columns={columns}
+                  label="left"
+                  sortKey="time"
+                  sort={sort}
+                  onSort={onSort}
+                  className="text-right"
+                />
               </tr>
             </thead>
             <tbody>

@@ -1,0 +1,37 @@
+/* hpwhs fork: resizable widget table columns. */
+
+/* Our own tables once a width is set: fixed layout, long text cut with an ellipsis. */
+table.hpwhs-rt-fixed {
+  table-layout: fixed;
+}
+table.hpwhs-rt-fixed th,
+table.hpwhs-rt-fixed td {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hpwhs-col-handle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 6px;
+  height: 100%;
+  cursor: col-resize;
+  touch-action: none;
+}
+.hpwhs-col-handle:hover,
+.hpwhs-col-handle.hpwhs-col-handle--active {
+  background: rgba(120, 113, 108, 0.6);
+}
+
+/* Wanderer's own tables (PrimeReact): in "fit" mode a drag also resizes the next column, so no
+   handle on the last column, on fixed icon columns, or on a column whose neighbour is fixed. */
+.hpwhs-rt th:last-child .p-column-resizer,
+.hpwhs-rt th.hpwhs-rc-fixed .p-column-resizer,
+.hpwhs-rt th:has(+ th.hpwhs-rc-fixed) .p-column-resizer {
+  display: none;
+}
+.hpwhs-rt .p-column-resizer:hover {
+  background: rgba(120, 113, 108, 0.6);
+}

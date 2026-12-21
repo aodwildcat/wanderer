@@ -8,6 +8,7 @@ import { Widget } from '@/hooks/Mapper/components/mapInterface/components';
 import { GROUPS, GROUPS_LIST } from '@/hooks/Mapper/components/mapInterface/widgets/SystemSignatures/constants.ts';
 import { getSystemClassStyles } from '@/hooks/Mapper/components/map/helpers';
 import { emitMapEvent } from '@/hooks/Mapper/events';
+import { usePlainTableColumns } from '@/hooks/Mapper/components/hpwhs/resizableColumns/useColumnWidths';
 import { useMapRootState } from '@/hooks/Mapper/mapRootProvider';
 import { Commands, OutCommand } from '@/hooks/Mapper/types';
 
@@ -62,12 +63,14 @@ const GroupIcon = ({ group }: { group: string }) => {
 };
 
 const HeaderCell = ({
+  columns,
   label,
   sortKey,
   sort,
   onSort,
   className,
 }: {
+  columns: ReturnType<typeof usePlainTableColumns>;
   label: string;
   sortKey: SigSortKey;
   sort: { key: SigSortKey; desc: boolean };
@@ -75,6 +78,7 @@ const HeaderCell = ({
   className?: string;
 }) => (
   <th
+    {...columns.thProps(sortKey)}
     className={clsx('px-1 py-1 font-normal text-left select-none cursor-pointer whitespace-nowrap', className)}
     onClick={() => onSort(sortKey)}
   >
@@ -82,6 +86,7 @@ const HeaderCell = ({
     {sort.key === sortKey && (
       <i className={clsx('pi ml-1 text-[9px]', sort.desc ? 'pi-sort-amount-down' : 'pi-sort-amount-up-alt')} />
     )}
+    {columns.handle(sortKey)}
   </th>
 );
 
@@ -97,6 +102,7 @@ export const MapSignaturesContent = () => {
   const [stored, setStored] = useState<Stored>(loadStored);
   const [search, setSearch] = useState('');
   const [now, setNow] = useState(() => Date.now());
+  const columns = usePlainTableColumns('mapSignatures');
 
   useEffect(() => {
     try {
@@ -228,14 +234,21 @@ export const MapSignaturesContent = () => {
         <div className="p-2 text-stone-400">No signatures match.</div>
       ) : (
         <div className="flex-1 overflow-auto custom-scrollbar">
-          <table className="w-full border-collapse">
+          <table {...columns.tableProps(['system', 'group', 'id', 'name', 'age'], 'w-full border-collapse')}>
             <thead className="sticky top-0 bg-stone-900 text-stone-500 z-[1]">
               <tr>
-                <HeaderCell label="system" sortKey="system" sort={stored.sort} onSort={onSort} />
-                <HeaderCell label="group" sortKey="group" sort={stored.sort} onSort={onSort} />
-                <HeaderCell label="id" sortKey="id" sort={stored.sort} onSort={onSort} />
-                <HeaderCell label="name" sortKey="name" sort={stored.sort} onSort={onSort} />
-                <HeaderCell label="updated" sortKey="age" sort={stored.sort} onSort={onSort} className="text-right" />
+                <HeaderCell columns={columns} label="system" sortKey="system" sort={stored.sort} onSort={onSort} />
+                <HeaderCell columns={columns} label="group" sortKey="group" sort={stored.sort} onSort={onSort} />
+                <HeaderCell columns={columns} label="id" sortKey="id" sort={stored.sort} onSort={onSort} />
+                <HeaderCell columns={columns} label="name" sortKey="name" sort={stored.sort} onSort={onSort} />
+                <HeaderCell
+                  columns={columns}
+                  label="updated"
+                  sortKey="age"
+                  sort={stored.sort}
+                  onSort={onSort}
+                  className="text-right"
+                />
               </tr>
             </thead>
             <tbody>
