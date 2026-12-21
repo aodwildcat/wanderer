@@ -35,4 +35,21 @@ defmodule WandererAppWeb.Hpwhs.TrackedCharactersTest do
                %Phoenix.LiveView.Socket{assigns: %{__changed__: %{}}}
              )
   end
+
+  describe "online?/1" do
+    test "prefers the live value in the character cache" do
+      id = "hpwhs-online-test-#{System.unique_integer([:positive])}"
+      Cachex.put(:character_cache, id, %{id: id, online: true})
+      on_exit(fn -> Cachex.del(:character_cache, id) end)
+
+      assert TrackedCharacters.online?(%{id: id, online: false})
+    end
+
+    test "falls back to the database value when the cache has nothing" do
+      id = "hpwhs-online-test-#{System.unique_integer([:positive])}"
+
+      assert TrackedCharacters.online?(%{id: id, online: true})
+      refute TrackedCharacters.online?(%{id: id, online: nil})
+    end
+  end
 end

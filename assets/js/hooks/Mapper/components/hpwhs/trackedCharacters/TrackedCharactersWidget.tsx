@@ -1,6 +1,6 @@
 // hpwhs fork: widget for map managers and admins listing every character tracked on the map, with an
 // untrack button (the same untrack as the map's Characters page). Tap the eye once to arm
-// it, again within a few seconds to untrack.
+// it, again within a few seconds to untrack. Shows who is online, with an "online only" toggle.
 import clsx from 'clsx';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
@@ -14,6 +14,7 @@ export const TRACKED_LIST_EVENT = 'hpwhs_tracked_characters';
 export const UNTRACK_EVENT = 'hpwhs_untrack_character';
 const REFRESH_MS = 30_000;
 const ARM_MS = 3_000;
+const ONLINE_ONLY_KEY = 'hpwhs:trackedCharacters:onlineOnly';
 
 export type TrackedCharacter = {
   id: string;
@@ -21,6 +22,7 @@ export type TrackedCharacter = {
   name: string;
   corporation_ticker?: string | null;
   alliance_ticker?: string | null;
+  online?: boolean;
 };
 
 type ListReply = { allowed?: boolean; characters?: TrackedCharacter[]; error?: boolean } | undefined;
@@ -48,6 +50,18 @@ const Row = ({ character, onUntrack }: { character: TrackedCharacter; onUntrack:
       {character.alliance_ticker && (
         <span className="shrink-0 text-stone-500">&lt;{character.alliance_ticker}&gt;</span>
       )}
+      <span
+        className={clsx(
+          'shrink-0 w-14 flex items-center gap-1',
+          character.online ? 'text-green-400' : 'text-stone-500',
+        )}
+      >
+        <span
+          className={clsx('w-2 h-2 rounded-full', character.online ? 'bg-green-500' : 'bg-stone-600')}
+          aria-hidden
+        />
+        {character.online ? 'online' : 'offline'}
+      </span>
       <button
         type="button"
         title={armed ? 'Tap again to untrack' : `Untrack ${character.name}`}
@@ -67,6 +81,13 @@ export const TrackedCharactersContent = () => {
   const { show } = useToast();
   const [characters, setCharacters] = useState<TrackedCharacter[] | null>(null);
   const [allowed, setAllowed] = useState(true);
+  const [onlineOnly, setOnlineOnly] = useState(() => localStorage.getItem(ONLINE_ONLY_KEY) === 'true');
+  const toggleOnlineOnly = useCallback(() => {
+    setOnlineOnly(prev => {
+      localStorage.setItem(ONLINE_ONLY_KEY, String(!prev));
+      return !prev;
+    });
+  }, []);
   const outRef = useRef(outCommand);
   outRef.current = outCommand;
 
@@ -112,11 +133,37 @@ export const TrackedCharactersContent = () => {
     return <div className="p-2 text-xs text-stone-400">No characters are tracked on this map.</div>;
   }
 
+  const onlineCount = characters.filter(c => c.online).length;
+  const shown = onlineOnly ? characters.filter(c => c.online) : characters;
+
   return (
-    <div className="h-full overflow-y-auto custom-scrollbar">
-      {characters.map(c => (
-        <Row key={c.id} character={c} onUntrack={untrack} />
-      ))}
+    <div className="h-full flex flex-col">
+      <div className="flex items-center gap-2 px-2 py-1 border-b border-stone-800 text-xs">
+        <button
+          type="button"
+          onClick={toggleOnlineOnly}
+          aria-pressed={onlineOnly}
+          title={onlineOnly ? 'Showing online characters only. Click to show everyone.' : 'Show online characters only'}
+          className={clsx(
+            'px-2 py-0.5 rounded border',
+            onlineOnly
+              ? 'border-green-700 bg-green-900/40 text-green-300'
+              : 'border-stone-700 text-stone-400 hover:text-stone-200',
+          )}
+        >
+          Online only
+        </button>
+        <span className="text-stone-500">
+          {onlineCount} of {characters.length} online
+        </span>
+      </div>
+      <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar">
+        {shown.length === 0 ? (
+          <div className="p-2 text-stone-400 text-xs">No tracked characters are online.</div>
+        ) : (
+          shown.map(c => <Row key={c.id} character={c} onUntrack={untrack} />)
+        )}
+      </div>
     </div>
   );
 };

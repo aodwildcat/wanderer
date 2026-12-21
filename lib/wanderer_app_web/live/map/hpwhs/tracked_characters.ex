@@ -5,7 +5,7 @@ defmodule WandererAppWeb.Hpwhs.TrackedCharacters do
   Backs the "Tracked Characters" map widget, for map managers and admins:
 
     * `hpwhs_tracked_characters` replies with every character currently tracked on the
-      map (name, corp and alliance ticker).
+      map (name, corp and alliance ticker, online or not).
     * `hpwhs_untrack_character` untracks one, the same way the map's Characters page
       does (saved setting, then the map server).
 
@@ -74,7 +74,8 @@ defmodule WandererAppWeb.Hpwhs.TrackedCharacters do
             eve_id: c.eve_id,
             name: c.name,
             corporation_ticker: c.corporation_ticker,
-            alliance_ticker: c.alliance_ticker
+            alliance_ticker: c.alliance_ticker,
+            online: online?(c)
           }
         end)
         |> Enum.sort_by(&String.downcase(&1.name || ""))
@@ -82,6 +83,16 @@ defmodule WandererAppWeb.Hpwhs.TrackedCharacters do
       {:error, reason} ->
         Logger.error("hpwhs tracked characters: unable to load characters: #{inspect(reason)}")
         []
+    end
+  end
+
+  # The character tracker keeps the live online flag in the character cache; the database
+  # copy can lag behind, so prefer the cache and fall back to the database value.
+  @doc false
+  def online?(%{id: id} = character) do
+    case Cachex.get(:character_cache, id) do
+      {:ok, %{online: online}} when is_boolean(online) -> online
+      _ -> Map.get(character, :online) == true
     end
   end
 end
