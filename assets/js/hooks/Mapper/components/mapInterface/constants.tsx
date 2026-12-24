@@ -13,6 +13,7 @@ import {
 import { TrackedCharactersWidget } from '@/hooks/Mapper/components/hpwhs/trackedCharacters/TrackedCharactersWidget';
 import { EveScoutWidget } from '@/hooks/Mapper/components/hpwhs/eveScout/EveScoutWidget';
 import { MapSignaturesWidget } from '@/hooks/Mapper/components/hpwhs/mapSignatures/MapSignaturesWidget';
+import { SkyhooksWidget } from '@/hooks/Mapper/components/hpwhs/skyhooks/SkyhooksWidget';
 
 export const CURRENT_WINDOWS_VERSION = 9;
 export const WINDOWS_LOCAL_STORE_KEY = 'windows:settings:v2';
@@ -31,6 +32,7 @@ export enum WidgetsIds {
   thera = 'hpwhsThera', // hpwhs fork
   turnur = 'hpwhsTurnur', // hpwhs fork
   mapSignatures = 'hpwhsMapSignatures', // hpwhs fork
+  skyhooks = 'hpwhsSkyhooks', // hpwhs fork
 }
 
 export const STORED_VISIBLE_WIDGETS_DEFAULT = [
@@ -135,6 +137,14 @@ export const DEFAULT_WIDGETS: WindowProps[] = [
     zIndex: 0,
     content: () => <MapSignaturesWidget />,
   },
+  // hpwhs fork: raidable skyhooks near the selected nullsec system (from the bridge)
+  {
+    id: WidgetsIds.skyhooks,
+    position: { x: 580, y: 10 },
+    size: { width: 620, height: 320 },
+    zIndex: 0,
+    content: () => <SkyhooksWidget />,
+  },
 ];
 
 type WidgetsCheckboxesType = {
@@ -183,6 +193,7 @@ export const WIDGETS_CHECKBOXES_PROPS: WidgetsCheckboxesType = [
   { id: WidgetsIds.thera, label: 'Thera Connections' }, // hpwhs fork
   { id: WidgetsIds.turnur, label: 'Turnur Connections' }, // hpwhs fork
   { id: WidgetsIds.mapSignatures, label: 'Map Signatures' }, // hpwhs fork
+  { id: WidgetsIds.skyhooks, label: 'Skyhooks' }, // hpwhs fork
 ];
 
 // hpwhs fork: widgets only map managers and admins can switch on

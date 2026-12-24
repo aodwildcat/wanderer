@@ -5,14 +5,20 @@
 import clsx from 'clsx';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
-import { DEFAULT_WIDGETS, WIDGETS_CHECKBOXES_PROPS } from '@/hooks/Mapper/components/mapInterface/constants.tsx';
+import {
+  DEFAULT_WIDGETS,
+  WIDGETS_CHECKBOXES_PROPS,
+  WidgetsIds,
+} from '@/hooks/Mapper/components/mapInterface/constants.tsx';
 import { isTap, phoneTabs, SIGNATURES_TAB, tapTarget } from '@/hooks/Mapper/helpers/hpwhs/mobileLayout';
 import { useMapRootState } from '@/hooks/Mapper/mapRootProvider';
+import { useHiddenWidgets } from '@/hooks/Mapper/components/hpwhs/widgetAvailability/useHiddenWidgets';
 
 const LABELS: Record<string, string> = Object.fromEntries(WIDGETS_CHECKBOXES_PROPS.map(w => [w.id, w.label]));
 
 export const MobileWidgetSheet = () => {
   const { windowsSettings } = useMapRootState();
+  const hidden = useHiddenWidgets();
   const [open, setOpen] = useState(false);
   const [tall, setTall] = useState(false);
   const [tab, setTab] = useState(SIGNATURES_TAB);
@@ -21,9 +27,9 @@ export const MobileWidgetSheet = () => {
     () =>
       phoneTabs(
         DEFAULT_WIDGETS.map(w => `${w.id}`),
-        (windowsSettings?.visible ?? []).map(id => `${id}`),
+        (windowsSettings?.visible ?? []).filter(id => !hidden.includes(id as WidgetsIds)).map(id => `${id}`),
       ),
-    [windowsSettings],
+    [windowsSettings, hidden],
   );
 
   // Taps on the map: a system opens the sheet, the empty map closes it. Drags (panning,

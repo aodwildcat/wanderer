@@ -9,6 +9,7 @@ import { UserPermission } from '@/hooks/Mapper/types';
 import { useMapRootState } from '@/hooks/Mapper/mapRootProvider';
 import { useCallback } from 'react';
 import { WdButton } from '@/hooks/Mapper/components/ui-kit';
+import { useHiddenWidgets } from '@/hooks/Mapper/components/hpwhs/widgetAvailability/useHiddenWidgets'; // hpwhs fork
 
 export interface WidgetsSettingsProps {}
 
@@ -16,6 +17,7 @@ export interface WidgetsSettingsProps {}
 export const WidgetsSettings = ({}: WidgetsSettingsProps) => {
   const { windowsSettings, toggleWidgetVisibility, resetWidgets } = useMapRootState();
   const isManager = useMapCheckPermissions([UserPermission.MANAGE_MAP]); // hpwhs fork
+  const hidden = useHiddenWidgets(); // hpwhs fork
 
   const handleWidgetSettingsChange = useCallback(
     (widget: WidgetsIds) => toggleWidgetVisibility(widget),
@@ -25,8 +27,10 @@ export const WidgetsSettings = ({}: WidgetsSettingsProps) => {
   return (
     <div className="flex flex-col h-full gap-2">
       <div>
-        {/* hpwhs fork: manager-only widgets are hidden from everyone else */}
-        {WIDGETS_CHECKBOXES_PROPS.filter(w => isManager || !MANAGER_ONLY_WIDGETS.includes(w.id)).map(widget => (
+        {/* hpwhs fork: manager-only widgets are hidden from everyone else, and widgets this server is not set up for from all */}
+        {WIDGETS_CHECKBOXES_PROPS.filter(
+          w => (isManager || !MANAGER_ONLY_WIDGETS.includes(w.id)) && !hidden.includes(w.id),
+        ).map(widget => (
           <PrettySwitchbox
             key={widget.id}
             label={widget.label}

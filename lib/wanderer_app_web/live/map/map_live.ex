@@ -132,6 +132,11 @@ defmodule WandererAppWeb.MapLive do
   def handle_event("hpwhs_map_signatures", body, socket),
     do: WandererAppWeb.Hpwhs.MapSignatures.handle_event(body, socket)
 
+  # hpwhs fork: Skyhooks widget (raidable skyhooks near a system, from the bridge).
+  @impl true
+  def handle_event("hpwhs_skyhooks", body, socket),
+    do: WandererAppWeb.Hpwhs.Skyhooks.handle_event(body, socket)
+
   @impl true
   def handle_event(event, body, socket) do
     # hpwhs fork: lets users edit the map without a tracked character.
